@@ -7,7 +7,7 @@ DIST_DIR="$ROOT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 DMG_PATH="$DIST_DIR/TinyASR-Studio.dmg"
 BUILD_DMG=0
-UNIVERSAL_ARGS=()
+UNIVERSAL=0
 SKIP_TESTS=0
 
 for arg in "$@"; do
@@ -16,7 +16,7 @@ for arg in "$@"; do
       BUILD_DMG=1
       ;;
     --universal)
-      UNIVERSAL_ARGS+=("--universal")
+      UNIVERSAL=1
       ;;
     --skip-tests)
       SKIP_TESTS=1
@@ -41,7 +41,11 @@ command -v cargo >/dev/null 2>&1 || { echo "Error: cargo (Rust) is required." >&
 command -v swift >/dev/null 2>&1 || { echo "Error: swift (Xcode Command Line Tools) is required." >&2; exit 1; }
 
 echo "==> Step 1/5: Building TinyASR native library..."
-bash "$ROOT_DIR/scripts/build-tinyasr.sh" "${UNIVERSAL_ARGS[@]}"
+if [[ "$UNIVERSAL" -eq 1 ]]; then
+  bash "$ROOT_DIR/scripts/build-tinyasr.sh" --universal
+else
+  bash "$ROOT_DIR/scripts/build-tinyasr.sh"
+fi
 
 if [[ "$SKIP_TESTS" -eq 0 ]]; then
   echo "==> Step 2/5: Running Swift unit tests..."
@@ -51,7 +55,7 @@ else
 fi
 
 echo "==> Step 3/5: Building TinyASRStudio release binary..."
-if [[ ${#UNIVERSAL_ARGS[@]} -gt 0 ]]; then
+if [[ "$UNIVERSAL" -eq 1 ]]; then
   swift build --package-path "$ROOT_DIR" -c release --arch arm64 --arch x86_64
   BIN_PATH="$ROOT_DIR/.build/apple/Products/Release/TinyASRStudio"
 else
