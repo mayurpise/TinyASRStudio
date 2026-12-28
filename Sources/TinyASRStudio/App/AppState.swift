@@ -110,7 +110,7 @@ public struct FileTranscriptionItem: Identifiable, Equatable, Sendable {
 /// TinyASR / TinyLID engines, model management, floating HUD, clipboard injection, and UI.
 @MainActor
 public final class AppState: ObservableObject {
-    public let settings = AppSettings()
+    public var settings = AppSettings()
     public let modelManager = ModelManager()
     public let asrEngine = TinyASREngine(maxCachedPacks: 2)
     public let lidEngine = TinyLIDEngine()
@@ -199,6 +199,18 @@ public final class AppState: ObservableObject {
     }
 
     private func setupBindings() {
+        settings.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
+        historyStore.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
+        permissions.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
         settings.$hotkeyPreset
             .dropFirst()
             .sink { [weak self] _ in self?.configureHotkeys() }
@@ -216,6 +228,7 @@ public final class AppState: ObservableObject {
 
         modelManager.objectWillChange
             .sink { [weak self] _ in
+                self?.objectWillChange.send()
                 Task { @MainActor in
                     await self?.preloadLIDIfAvailable()
                 }
@@ -417,7 +430,7 @@ public final class AppState: ObservableObject {
         activeSession = nil
 
         if let sessionToFinish {
-            let events = await Task.detached(priority: .userInteractive) {
+            let events = await Task.detached(priority: .userInitiated) {
                 let ev = sessionToFinish.finish()
                 sessionToFinish.close()
                 return ev
@@ -581,7 +594,7 @@ public final class AppState: ObservableObject {
             )
             applyContextBias(to: newSession)
 
-            let replayedEvents = await Task.detached(priority: .userInteractive) {
+            let replayedEvents = await Task.detached(priority: .userInitiated) {
                 var all: [TranscriptEvent] = []
                 for ch in chunksSnapshot {
                     all.append(contentsOf: newSession.push(samples: ch))
@@ -756,7 +769,7 @@ public final class AppState: ObservableObject {
             }
 
             do {
-                guard self.modelManager.coreAssetsReady else {
+                if !self.modelManager.coreAssetsReady {
                     try await self.modelManager.ensureCoreAssetsDownloaded()
                 }
 
