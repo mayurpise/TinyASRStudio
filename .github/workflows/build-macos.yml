@@ -1,0 +1,39 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & git
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-cargo-${{ hashFiles('scripts/build-tinyasr.sh') }}
+
+      - name: Build TinyASR Studio app & DMG
+        run: |
+          chmod +x scripts/build-tinyasr.sh scripts/build-app.sh
+          ./scripts/build-app.sh --dmg
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyASR-Studio-macOS-arm64
+          path: dist/TinyASR-Studio.dmg
+          if-no-files-found: error

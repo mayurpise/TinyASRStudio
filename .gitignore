@@ -1,0 +1,21 @@
+# Build artifacts
+.build/
+.swiftpm/
+dist/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+
+# Cloned / compiled native TinyASR dependency
+native/tinyasr/
+native/lib/
+
+# Compiled C test binary
+Tests/c_integration/test_tinyasr_c_api
+
+# OS / editor files
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
