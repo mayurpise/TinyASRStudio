@@ -11,68 +11,59 @@ struct LiveStudioView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        transcriptArea
+            .safeAreaInset(edge: .top, spacing: 0) { topBar }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomFooter }
+            .studioText()
+    }
+
+    private var topBar: some View {
+        VStack(spacing: Theme.sm) {
             topControlBar
-            Divider()
 
             if let banner = appState.statusBanner {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.xs) {
                     Image(systemName: "info.circle.fill")
-                        .foregroundStyle(Color.accentColor)
                     Text(banner)
-                        .font(.caption)
+                        .font(Theme.caption)
                     Spacer()
                     Button("Dismiss") {
                         appState.statusBanner = nil
                     }
-                    .buttonStyle(.plain)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .buttonStyle(.secondaryPill)
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .background(Color.accentColor.opacity(0.08))
-                Divider()
             }
 
             if !appState.lidPredictions.isEmpty {
                 tinyLIDConfidenceBar
-                Divider()
             }
-
-            transcriptArea
-            Divider()
-            bottomFooter
         }
+        .floatingBar()
     }
 
     private var topControlBar: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Theme.sm) {
             Button {
                 appState.toggleStudioRecording()
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.xs) {
                     Image(systemName: isStudioRecording ? "stop.fill" : "mic.fill")
                     Text(isStudioRecording ? "Stop Recording" : "Start Live Studio")
-                        .fontWeight(.semibold)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(isStudioRecording ? .red : .accentColor)
+            .buttonStyle(PillButtonStyle(fill: isStudioRecording ? Theme.criticalFill : Theme.actionFill))
             .disabled(appState.activeCaptureMode == .globalDictation)
 
             MiniWaveformView(
                 level: isStudioRecording ? appState.audioLevel : 0,
                 barCount: 16,
-                tint: isStudioRecording ? .red : .accentColor
+                tint: isStudioRecording ? Theme.critical : Theme.primary
             )
             .frame(width: 96, height: 28)
 
             if isStudioRecording {
                 Text(TranscriptExporter.formatDuration(appState.sessionElapsedSeconds))
-                    .font(.system(.subheadline, design: .monospaced))
+                    .font(Theme.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
 
@@ -96,81 +87,68 @@ struct LiveStudioView: View {
             Button("Clear") {
                 appState.clearLiveTranscript()
             }
+            .buttonStyle(.secondaryPill)
             .disabled(appState.activeCaptureMode != nil || (appState.committedWords.isEmpty && appState.openWords.isEmpty))
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
     }
 
     private var tinyLIDConfidenceBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.xs) {
             Label(
                 String(format: "TinyLID (%.1fs speech):", appState.lidSpeechSeconds),
                 systemImage: "waveform.and.magnifyingglass"
             )
-            .font(.caption.weight(.medium))
+            .font(Theme.finePrint)
             .foregroundStyle(.secondary)
 
             ForEach(appState.lidPredictions.prefix(5)) { pred in
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.xxs) {
                     Text(pred.code)
-                        .font(.caption.monospaced().weight(.semibold))
+                        .fontWeight(.semibold)
                     Text("\(Int((pred.probability * 100).rounded()))%")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                 }
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(
-                    pred.code == ModelCatalog.baseLanguage(of: appState.activeLanguageCode)
-                        ? Color.accentColor.opacity(0.16)
-                        : Color.secondary.opacity(0.1),
-                    in: Capsule()
-                )
+                .chip(selected: pred.code == ModelCatalog.baseLanguage(of: appState.activeLanguageCode))
             }
             Spacer()
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .background(Color(nsColor: .controlBackgroundColor))
     }
 
     private var transcriptArea: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Theme.sm) {
                     let joined = appState.liveDisplayText
                     if joined.committedText.isEmpty && joined.openText.isEmpty && joined.tailText.isEmpty {
-                        VStack(spacing: 14) {
+                        VStack(spacing: Theme.sm) {
                             Image(systemName: "waveform.circle")
-                                .font(.system(size: 52))
-                                .foregroundStyle(.tertiary)
-                            Text("Ready to transcribe locally")
-                                .font(.title3.weight(.semibold))
+                                .font(Theme.displayLarge)
                                 .foregroundStyle(.secondary)
+                            Text("Ready to transcribe locally")
+                                .font(Theme.tagline)
                             Text("Click **Start Live Studio**, or press **\(appState.settings.hotkeyPreset.displayLabel)** from any app for instant dictation.\nAll speech recognition runs on-device with TinyASR (~46 MB RAM).")
-                                .font(.subheadline)
-                                .foregroundStyle(.tertiary)
+                                .font(Theme.caption)
+                                .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: 440)
                         }
                         .frame(maxWidth: .infinity, minHeight: 340)
                     } else {
                         (Text(joined.committedText)
-                            .foregroundColor(.primary)
+                            .foregroundColor(Theme.ink)
                          + Text(joined.openText)
-                            .foregroundColor(.primary)
-                            .underline(true, color: .accentColor.opacity(0.45))
+                            .foregroundColor(Theme.ink)
+                            .underline(true, color: Theme.primary)
                          + Text(joined.tailText)
-                            .foregroundColor(.secondary))
-                            .font(.system(size: 16, weight: .regular))
-                            .lineSpacing(6)
+                            .foregroundColor(Theme.inkMuted))
+                            .font(Theme.body)
+                            .lineSpacing(Theme.bodyLineSpacing)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     Color.clear.frame(height: 1).id("live-bottom")
                 }
-                .padding(24)
+                .padding(Theme.lg)
             }
             .onChange(of: appState.openWords.count) { _, _ in
                 withAnimation(.easeOut(duration: 0.15)) {
@@ -183,27 +161,26 @@ struct LiveStudioView: View {
                 }
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Theme.canvas)
     }
 
     private var bottomFooter: some View {
         let words = appState.committedWords + appState.openWords
         let text = WordJoiner.join(words).trimmingCharacters(in: .whitespacesAndNewlines)
 
-        return HStack(spacing: 12) {
+        return HStack(spacing: Theme.sm) {
             if !appState.activeLanguageCode.isEmpty {
                 Label(LanguageDisplayInfo.englishName(for: appState.activeLanguageCode), systemImage: "globe")
-                    .font(.caption)
+                    .font(Theme.finePrint)
                     .foregroundStyle(.secondary)
             }
             Text("\(words.filter { !$0.isLineBreak }.count) words")
-                .font(.caption)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
 
             if copiedBanner {
-                Text("Copied!")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.green)
+                Label("Copied!", systemImage: "checkmark")
+                    .font(Theme.finePrint)
             }
 
             Spacer()
@@ -217,6 +194,7 @@ struct LiveStudioView: View {
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
             }
+            .buttonStyle(.secondaryPill)
             .disabled(text.isEmpty)
 
             Menu {
@@ -236,10 +214,11 @@ struct LiveStudioView: View {
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
+            .menuStyle(.button)
+            .buttonStyle(.secondaryPill)
+            .fixedSize()
             .disabled(text.isEmpty)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .floatingBar()
     }
 }

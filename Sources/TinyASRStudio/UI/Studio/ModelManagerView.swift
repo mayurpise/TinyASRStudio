@@ -34,117 +34,109 @@ struct ModelManagerView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            headerBar
-            Divider()
-
-            if let err = appState.modelManager.lastError {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                    Text(err).font(.caption)
-                    Spacer()
-                    Button("Dismiss") { appState.modelManager.lastError = nil }
-                        .buttonStyle(.plain)
-                        .font(.caption)
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .background(Color.red.opacity(0.08))
-                Divider()
-            }
-
-            List {
-                Section("Core Runtime Assets (~6.5 MB total)") {
-                    ForEach(CoreAsset.allCases) { asset in
-                        coreAssetRow(asset)
-                    }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Theme.sm) {
+                sectionTitle("Core Runtime Assets (~6.5 MB total)")
+                ForEach(CoreAsset.allCases) { asset in
+                    coreAssetRow(asset)
                 }
 
-                Section("Language Packs (\(filteredPacks.count) of \(ModelCatalog.allPacks.count))") {
-                    ForEach(filteredPacks) { pack in
-                        languagePackRow(pack)
-                    }
+                sectionTitle("Language Packs (\(filteredPacks.count) of \(ModelCatalog.allPacks.count))")
+                    .padding(.top, Theme.sm)
+                ForEach(filteredPacks) { pack in
+                    languagePackRow(pack)
                 }
             }
-            .listStyle(.inset)
+            .padding(Theme.lg)
         }
+        .background(Theme.parchment)
+        .safeAreaInset(edge: .top, spacing: 0) { headerBar }
+        .studioText()
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(Theme.bodyStrong)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var headerBar: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.sm) {
+            VStack(alignment: .leading, spacing: Theme.xxs) {
                 Text("Models & Languages")
-                    .font(.headline)
+                    .font(Theme.tagline)
                 Text("\(appState.modelManager.installedPacks.count) packs installed · \(formattedBytes(appState.modelManager.totalDiskBytes)) on disk · INT4 weights stay quantized (~46 MB RAM)")
-                    .font(.caption)
+                    .font(Theme.finePrint)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
 
-            Picker("Region", selection: $selectedRegion) {
-                ForEach(regions, id: \.self) { region in
-                    Text(region).tag(region)
+            HStack(spacing: Theme.sm) {
+                SearchField(prompt: "Search language or ISO code…", text: $searchQuery)
+
+                Picker("Region", selection: $selectedRegion) {
+                    ForEach(regions, id: \.self) { region in
+                        Text(region).tag(region)
+                    }
+                }
+                .frame(maxWidth: 220)
+            }
+
+            if let err = appState.modelManager.lastError {
+                HStack {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.critical)
+                    Text(err).font(Theme.caption)
+                    Spacer()
+                    Button("Dismiss") { appState.modelManager.lastError = nil }
+                        .buttonStyle(.secondaryPill)
                 }
             }
-            .frame(maxWidth: 190)
-
-            TextField("Search language or ISO code…", text: $searchQuery)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 220)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .floatingBar()
     }
 
     private func coreAssetRow(_ asset: CoreAsset) -> some View {
         let installed = appState.modelManager.isInstalled(asset)
         let progress = appState.modelManager.activeDownloads[asset.id]
 
-        return HStack(spacing: 12) {
+        return HStack(spacing: Theme.sm) {
             Image(systemName: asset == .sileroVAD ? "waveform.path" : (asset == .tinyLID ? "globe.badge.chevron.backward" : "text.alignleft"))
-                .font(.title3)
-                .foregroundStyle(installed ? Color.green : Color.accentColor)
+                .font(Theme.tagline)
+                .foregroundStyle(.secondary)
                 .frame(width: 28)
 
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.xxs) {
+                HStack(spacing: Theme.xs) {
                     Text(asset.displayName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.captionStrong)
                     if asset.isRequired {
                         Text("Required")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Color.orange.opacity(0.18), in: Capsule())
-                            .foregroundStyle(.orange)
+                            .chip()
                     }
                 }
                 Text(asset.subtitle)
-                    .font(.caption)
+                    .font(Theme.finePrint)
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
 
             Text(String(format: "%.2f MB", asset.sizeMB))
-                .font(.caption.monospacedDigit())
+                .font(Theme.finePrint.monospacedDigit())
                 .foregroundStyle(.secondary)
 
             if let progress {
                 downloadProgressControl(progress)
             } else if installed {
                 Label("Installed", systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.green)
+                    .font(Theme.finePrint)
             } else {
                 Button("Download") {
                     Task { try? await appState.modelManager.downloadCoreAsset(asset) }
                 }
-                .controlSize(.small)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.primaryPill)
             }
         }
-        .padding(.vertical, 4)
+        .utilityCard()
     }
 
     private func languagePackRow(_ pack: LanguagePack) -> some View {
@@ -152,38 +144,30 @@ struct ModelManagerView: View {
         let inRAM = appState.loadedPackIDs.contains(pack.id)
         let progress = appState.modelManager.activeDownloads[pack.id]
 
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
+        return HStack(spacing: Theme.sm) {
+            VStack(alignment: .leading, spacing: Theme.xxs) {
+                HStack(spacing: Theme.xs) {
                     Text(pack.displayName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.captionStrong)
                     if pack.isRecommendedStarter {
                         Text("Starter")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Color.accentColor.opacity(0.15), in: Capsule())
-                            .foregroundStyle(Color.accentColor)
+                            .chip()
                     }
                     if inRAM {
                         Text("In RAM")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Color.purple.opacity(0.18), in: Capsule())
-                            .foregroundStyle(.purple)
+                            .chip()
                     }
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.xxs) {
                     Text(pack.region)
-                        .font(.caption2)
+                        .font(Theme.finePrint)
                         .foregroundStyle(.secondary)
                     Text("·")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     Text(pack.languages.joined(separator: ", "))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.tertiary)
+                        .font(Theme.finePrint)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
@@ -191,7 +175,7 @@ struct ModelManagerView: View {
             Spacer()
 
             Text(String(format: "%.1f MB", pack.sizeMB))
-                .font(.caption.monospacedDigit())
+                .font(Theme.finePrint.monospacedDigit())
                 .foregroundStyle(.secondary)
 
             if let progress {
@@ -203,13 +187,13 @@ struct ModelManagerView: View {
                     appState.loadedPackIDs = appState.asrEngine.loadedPackIDs()
                 } label: {
                     Image(systemName: "trash")
+                        .foregroundStyle(Theme.critical)
                 }
-                .controlSize(.small)
+                .buttonStyle(.quiet)
                 .help("Delete local pack")
 
                 Label("Ready", systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.green)
+                    .font(Theme.finePrint)
             } else {
                 Button("Download") {
                     Task {
@@ -219,22 +203,21 @@ struct ModelManagerView: View {
                         try? await appState.modelManager.downloadPack(pack)
                     }
                 }
-                .controlSize(.small)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.primaryPill)
             }
         }
-        .padding(.vertical, 4)
+        .utilityCard()
     }
 
     private func downloadProgressControl(_ progress: DownloadProgress) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .trailing, spacing: 2) {
+        HStack(spacing: Theme.xs) {
+            VStack(alignment: .trailing, spacing: Theme.xxs) {
                 ProgressView(value: progress.fraction)
                     .frame(width: 96)
                 Text(progress.phase == .decompressing
                      ? "Unpacking…"
                      : String(format: "%.1f / %.1f MB", Double(progress.bytesWritten) / 1_000_000, Double(progress.totalBytes) / 1_000_000))
-                    .font(.caption2.monospacedDigit())
+                    .font(Theme.finePrint.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             if progress.phase == .downloading {
@@ -242,9 +225,9 @@ struct ModelManagerView: View {
                     appState.modelManager.cancelDownload(id: progress.id)
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.quiet)
+                .help("Cancel download")
             }
         }
     }

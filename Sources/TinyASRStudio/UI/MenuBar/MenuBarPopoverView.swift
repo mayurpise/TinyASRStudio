@@ -9,7 +9,7 @@ struct MenuBarPopoverView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.sm) {
             headerSection
             dictateButton
             Divider()
@@ -21,26 +21,25 @@ struct MenuBarPopoverView: View {
             Divider()
             footerActions
         }
-        .padding(14)
-        .frame(width: 320)
+        .padding(Theme.md)
+        .frame(width: 340)
+        .studioText()
+        .tint(Theme.primary)
     }
 
     private var headerSection: some View {
         HStack {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.xs) {
                 Circle()
                     .fill(statusColor)
                     .frame(width: 8, height: 8)
                 Text(statusTitle)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(Theme.captionStrong)
+                    .lineLimit(2)
             }
             Spacer()
             Text("\(appState.loadedPackIDs.count) loaded")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .chip()
         }
     }
 
@@ -50,29 +49,23 @@ struct MenuBarPopoverView: View {
         } label: {
             HStack {
                 Image(systemName: appState.isRecording ? "stop.circle.fill" : "mic.fill")
-                    .font(.system(size: 15, weight: .semibold))
                 Text(appState.isRecording ? "Stop & Paste" : "Start Dictation")
-                    .font(.system(size: 13, weight: .semibold))
                 Spacer()
                 Text(appState.settings.hotkeyPreset.displayLabel)
-                    .font(.system(size: 11, design: .monospaced))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 5))
+                    .font(Theme.finePrint)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
             .frame(maxWidth: .infinity)
-            .background(appState.isRecording ? Color.red : Color.accentColor, in: RoundedRectangle(cornerRadius: 10))
-            .foregroundStyle(.white)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PillButtonStyle(
+            fill: appState.isRecording ? Theme.criticalFill : Theme.actionFill,
+            compact: false
+        ))
     }
 
     private var languagePicker: some View {
         HStack {
             Label("Language", systemImage: "globe")
-                .font(.caption)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
             Spacer()
             Picker("", selection: $appState.settings.selectedLanguageMode) {
@@ -88,39 +81,33 @@ struct MenuBarPopoverView: View {
     }
 
     private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.xxs) {
             Text("Recent")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Theme.captionStrong)
 
             ForEach(appState.historyStore.records.prefix(5)) { record in
                 Button {
                     TextInjectionService.copyToClipboard(record.plainText)
                 } label: {
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: Theme.xs) {
                         Image(systemName: record.source.systemImage)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 2)
-                        VStack(alignment: .leading, spacing: 2) {
+                            .font(Theme.finePrint)
+                            .foregroundStyle(Theme.inkMuted)
+                        VStack(alignment: .leading, spacing: Theme.xxs) {
                             Text(record.plainText)
-                                .font(.system(size: 12))
-                                .foregroundStyle(.primary)
+                                .font(Theme.caption)
+                                .foregroundStyle(Theme.ink)
                                 .lineLimit(1)
                             Text("\(LanguageDisplayInfo.englishName(for: record.languageCode)) · \(record.createdAt, style: .relative)")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .font(Theme.finePrint)
+                                .foregroundStyle(Theme.inkMuted)
                         }
                         Spacer()
                         Image(systemName: "doc.on.doc")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .font(Theme.finePrint)
                     }
-                    .padding(.vertical, 4)
-                    .padding(.horizontal, 6)
-                    .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.quiet)
                 .help("Copy transcript to clipboard")
             }
         }
@@ -132,8 +119,7 @@ struct MenuBarPopoverView: View {
                 openWindow(id: "studio")
                 NSApp.activate(ignoringOtherApps: true)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .buttonStyle(.primaryPill)
 
             Spacer()
 
@@ -141,24 +127,22 @@ struct MenuBarPopoverView: View {
                 openSettings()
                 NSApp.activate(ignoringOtherApps: true)
             }
-            .buttonStyle(.plain)
-            .font(.caption)
+            .buttonStyle(.quiet)
+            .font(Theme.caption)
 
             Button("Quit") {
                 NSApp.terminate(nil)
             }
-            .buttonStyle(.plain)
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .buttonStyle(.quiet)
+            .font(Theme.caption)
         }
     }
 
     private var statusColor: Color {
         switch appState.dictationPhase {
-        case .listening: return .red
-        case .preparing, .finishing: return .orange
-        case .error: return .yellow
-        default: return appState.modelManager.hasAnyPackInstalled ? .green : .secondary
+        case .listening, .error: return Theme.critical
+        case .preparing, .finishing: return Theme.controlBorder
+        default: return appState.modelManager.hasAnyPackInstalled ? Theme.primary : Theme.critical
         }
     }
 

@@ -34,12 +34,12 @@ struct StudioMainView: View {
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 if !appState.modelManager.activeDownloads.isEmpty {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Theme.xs) {
                         ProgressView()
                             .controlSize(.small)
                         Text("Downloading \(appState.modelManager.activeDownloads.count)…")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(Theme.finePrint)
+                            .foregroundStyle(Theme.inkMuted)
                     }
                 }
                 Button {
@@ -50,6 +50,7 @@ struct StudioMainView: View {
                 .help("Open initial setup and permissions guide")
             }
         }
+        .tint(Theme.primary)
         .sheet(isPresented: $appState.showOnboarding) {
             OnboardingSheetView()
                 .environmentObject(appState)
@@ -70,23 +71,24 @@ struct StudioMainView: View {
     }
 
     private var sidebarFooter: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.xxs) {
             Divider()
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.xs) {
                 Circle()
-                    .fill(appState.modelManager.coreAssetsReady && appState.modelManager.hasAnyPackInstalled ? Color.green : Color.orange)
+                    .fill(appState.modelManager.coreAssetsReady && appState.modelManager.hasAnyPackInstalled ? Theme.primary : Theme.critical)
                     .frame(width: 7, height: 7)
                 Text(appState.modelManager.hasAnyPackInstalled ? "100% On-Device" : "Models Needed")
-                    .font(.caption.weight(.medium))
+                    .font(Theme.captionStrong)
             }
             Text("Hotkey: \(appState.settings.hotkeyPreset.displayLabel)")
-                .font(.caption2)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
             Text("Engine v\(TinyASREngine.libraryVersion) · \(appState.loadedPackIDs.count) in RAM")
-                .font(.caption2)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, Theme.md)
+        .padding(.vertical, Theme.sm)
+        .studioText()
     }
 }

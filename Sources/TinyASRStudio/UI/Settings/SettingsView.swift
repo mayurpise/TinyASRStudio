@@ -21,7 +21,9 @@ struct SettingsView: View {
             AboutSettingsTab()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 540, height: 420)
+        .frame(width: 560, height: 460)
+        .studioText()
+        .tint(Theme.primary)
     }
 }
 
@@ -57,7 +59,7 @@ private struct GeneralSettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(8)
+        .padding(Theme.xs)
     }
 }
 
@@ -89,22 +91,22 @@ private struct RecognitionSettingsTab: View {
 
             Section("Context Biasing (Custom Vocabulary)") {
                 Toggle("Boost words from the active app name", isOn: $appState.settings.biasWithActiveApp)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.xxs) {
                     Text("Names, technical jargon, or product terms:")
-                        .font(.caption)
+                        .font(Theme.finePrint)
                         .foregroundStyle(.secondary)
                     TextEditor(text: $appState.settings.customVocabulary)
-                        .font(.system(.body, design: .monospaced))
+                        .font(Theme.caption.monospaced())
                         .frame(height: 84)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: Theme.radiusSmall)
+                                .stroke(Theme.controlBorder, lineWidth: 1)
                         )
                 }
             }
         }
         .formStyle(.grouped)
-        .padding(8)
+        .padding(Theme.xs)
     }
 }
 
@@ -131,7 +133,7 @@ private struct AudioSettingsTab: View {
                     Text("Microphone")
                     Spacer()
                     Text(appState.permissions.microphoneGranted ? "Granted" : "Not Granted")
-                        .foregroundStyle(appState.permissions.microphoneGranted ? .green : .orange)
+                        .foregroundStyle(appState.permissions.microphoneGranted ? Theme.inkMuted : Theme.critical)
                     Button("Open Settings") {
                         appState.permissions.openMicrophoneSettings()
                     }
@@ -141,7 +143,7 @@ private struct AudioSettingsTab: View {
                     Text("Accessibility (Auto-Paste)")
                     Spacer()
                     Text(appState.permissions.accessibilityTrusted ? "Granted" : "Not Granted")
-                        .foregroundStyle(appState.permissions.accessibilityTrusted ? .green : .secondary)
+                        .foregroundStyle(.secondary)
                     Button("Open Settings") {
                         appState.permissions.openAccessibilitySettings()
                     }
@@ -150,7 +152,7 @@ private struct AudioSettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding(8)
+        .padding(Theme.xs)
         .onAppear {
             devices = AudioCaptureService.availableInputDevices()
             appState.permissions.refresh()
@@ -160,36 +162,36 @@ private struct AudioSettingsTab: View {
 
 private struct AboutSettingsTab: View {
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.sm) {
             Image(systemName: "waveform.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.accentColor.gradient)
+                .font(Theme.heroDisplay)
+                .foregroundStyle(Theme.primary)
 
             Text("TinyASR Studio")
-                .font(.title2.bold())
+                .font(Theme.tagline)
             Text("Version 1.0.0 · TinyASR C API v\(TinyASREngine.libraryVersion)")
-                .font(.caption)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
 
             Text("Native macOS dictation & transcription studio powered by TelegramMessenger/TinyASR (dkaraush/tinyasr), TinyLID, TinyPar, and Silero VAD.")
-                .font(.subheadline)
+                .font(Theme.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
 
             Text("Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). Silero VAD is MIT licensed. Models trained primarily on YODAS v3 (CC BY 3.0).")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .font(Theme.finePrint)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
 
-            HStack(spacing: 16) {
+            HStack(spacing: Theme.md) {
                 Link("TinyASR on GitHub", destination: URL(string: "https://github.com/dkaraush/tinyasr")!)
                 Link("Models on Hugging Face", destination: URL(string: "https://huggingface.co/TelegramMessenger/TinyASR")!)
             }
-            .font(.caption)
+            .font(Theme.caption)
         }
-        .padding(24)
+        .padding(Theme.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

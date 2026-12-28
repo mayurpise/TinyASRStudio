@@ -35,19 +35,23 @@ struct FileTranscriberView: View {
         }
         .overlay {
             if isDropTargeted {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
-                    .background(Color.accentColor.opacity(0.08))
+                RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous)
+                    .strokeBorder(Theme.primary, style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                    .background(
+                        Theme.canvas.opacity(0.9),
+                        in: RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous)
+                    )
                     .overlay {
-                        VStack(spacing: 8) {
+                        VStack(spacing: Theme.xs) {
                             Image(systemName: "arrow.down.doc.fill")
-                                .font(.system(size: 40))
-                                .foregroundStyle(Color.accentColor)
+                                .font(Theme.displayLarge)
+                                .foregroundStyle(Theme.primary)
                             Text("Drop audio or video files to transcribe")
-                                .font(.headline)
+                                .font(Theme.bodyStrong)
+                                .foregroundStyle(Theme.ink)
                         }
                     }
-                    .padding(12)
+                    .padding(Theme.sm)
             }
         }
         .onChange(of: appState.selectedFileID) { _, _ in
@@ -62,32 +66,31 @@ struct FileTranscriberView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Queue")
-                    .font(.headline)
+                    .font(Theme.tagline)
+                    .foregroundStyle(Theme.ink)
                 Spacer()
                 Button {
                     openFiles()
                 } label: {
                     Label("Add Files", systemImage: "plus")
                 }
-                .controlSize(.small)
+                .buttonStyle(.secondaryPill)
             }
-            .padding(12)
+            .padding(Theme.sm)
 
             Divider()
 
             if appState.fileQueue.isEmpty {
-                VStack(spacing: 10) {
+                VStack(spacing: Theme.xs) {
                     Image(systemName: "waveform.badge.plus")
-                        .font(.system(size: 32))
-                        .foregroundStyle(.tertiary)
+                        .font(Theme.displayMedium)
                     Text("No files yet")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .font(Theme.captionStrong)
                     Text("Drop MP3, M4A, WAV, MP4, MOV, or OGG/Opus files here.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .font(Theme.finePrint)
                         .multilineTextAlignment(.center)
                 }
+                .foregroundStyle(Theme.inkMuted)
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -105,12 +108,12 @@ struct FileTranscriberView: View {
     }
 
     private func queueRow(_ item: FileTranscriptionItem) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.xxs) {
+            HStack(spacing: Theme.xs) {
                 Image(systemName: item.info.isVideo ? "film" : "music.note")
-                    .foregroundStyle(.secondary)
+                    .listRowForeground()
                 Text(item.info.fileName)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(Theme.caption)
                     .lineLimit(1)
                 Spacer()
                 statusIcon(item.status)
@@ -118,23 +121,21 @@ struct FileTranscriberView: View {
 
             HStack {
                 Text(TranscriptExporter.formatDuration(item.info.durationSeconds))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(Theme.finePrint.monospacedDigit())
+                    .listRowForeground()
                 if !item.languageCode.isEmpty {
                     Text(item.languageCode)
-                        .font(.caption2.monospaced())
-                        .padding(.horizontal, 4)
-                        .background(Color.secondary.opacity(0.14), in: RoundedRectangle(cornerRadius: 3))
+                        .chip()
                 }
                 Spacer()
                 if let rtf = item.realtimeFactor, item.status == .completed {
                     Text(String(format: "%.1f× RT", rtf))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.green)
+                        .font(Theme.finePrint)
+                        .listRowForeground()
                 } else if item.status == .transcribing {
                     Text("\(Int((item.progress * 100).rounded()))%")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(Theme.finePrint.monospacedDigit())
+                        .listRowForeground()
                 }
             }
 
@@ -143,22 +144,22 @@ struct FileTranscriberView: View {
                     .progressViewStyle(.linear)
             }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, Theme.xxs)
     }
 
     @ViewBuilder
     private func statusIcon(_ status: FileTranscriptionItem.Status) -> some View {
         switch status {
         case .queued:
-            Image(systemName: "clock").foregroundStyle(.secondary).font(.caption)
+            Image(systemName: "clock").listRowForeground().font(Theme.finePrint)
         case .detectingLanguage, .transcribing:
             ProgressView().controlSize(.mini)
         case .completed:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.caption)
+            Image(systemName: "checkmark.circle.fill").listRowForeground().font(Theme.finePrint)
         case .needsModelPack:
-            Image(systemName: "arrow.down.circle.fill").foregroundStyle(.orange).font(.caption)
+            Image(systemName: "arrow.down.circle.fill").listRowForeground(Theme.critical).font(Theme.finePrint)
         case .failed:
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.caption)
+            Image(systemName: "exclamationmark.triangle.fill").listRowForeground(Theme.critical).font(Theme.finePrint)
         }
     }
 
@@ -174,15 +175,15 @@ struct FileTranscriberView: View {
                     Divider()
                 } else if item.status == .failed, let err = item.errorMessage {
                     HStack {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                        Text(err).font(.caption)
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.critical)
+                        Text(err).font(Theme.caption)
                         Spacer()
                         Button("Retry") { appState.retryFile(id: item.id) }
-                            .controlSize(.small)
+                            .buttonStyle(.secondaryPill)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
-                    .background(Color.red.opacity(0.08))
+                    .padding(.horizontal, Theme.md)
+                    .padding(.vertical, Theme.sm)
+                    .background(Theme.parchment)
                     Divider()
                 }
 
@@ -192,94 +193,94 @@ struct FileTranscriberView: View {
                 }
 
                 wordTimelineScroll(item)
-                Divider()
-                fileFooter(item)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { fileFooter(item) }
             }
+            .background(Theme.canvas)
+            .studioText()
         } else {
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.sm) {
                 Image(systemName: "doc.text.magnifyingglass")
-                    .font(.system(size: 52))
-                    .foregroundStyle(.tertiary)
-                Text("Drop audio or video files to transcribe")
-                    .font(.title3.weight(.semibold))
+                    .font(Theme.displayLarge)
                     .foregroundStyle(.secondary)
+                Text("Drop audio or video files to transcribe")
+                    .font(Theme.tagline)
                 Text("Runs full-context second-pass decoding with automatic paragraphs and clickable word timestamps — often 80–120× faster than real time on Apple Silicon.")
-                    .font(.subheadline)
-                    .foregroundStyle(.tertiary)
+                    .font(Theme.caption)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 460)
                 Button("Choose Files…") {
                     openFiles()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PillButtonStyle(compact: false))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.canvas)
+            .studioText()
         }
     }
 
     private func fileHeader(_ item: FileTranscriptionItem) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: Theme.sm) {
+            VStack(alignment: .leading, spacing: Theme.xxs) {
                 Text(item.info.fileName)
-                    .font(.headline)
+                    .font(Theme.tagline)
                     .lineLimit(1)
-                HStack(spacing: 10) {
+                HStack(spacing: Theme.xs) {
                     Text(TranscriptExporter.formatDuration(item.info.durationSeconds))
-                        .font(.caption)
+                        .font(Theme.finePrint)
                         .foregroundStyle(.secondary)
                     if !item.languageCode.isEmpty {
                         Label(LanguageDisplayInfo.englishName(for: item.languageCode), systemImage: "globe")
-                            .font(.caption)
+                            .font(Theme.finePrint)
                             .foregroundStyle(.secondary)
                     }
                     if let rtf = item.realtimeFactor {
                         Text(String(format: "%.1f× faster than real time", rtf))
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.green)
+                            .font(Theme.finePrint)
+                            .foregroundStyle(.secondary)
                     } else if item.status == .detectingLanguage {
                         Text("Detecting language with TinyLID…")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+                            .font(Theme.finePrint)
+                            .foregroundStyle(.secondary)
                     } else if item.status == .transcribing {
                         Text("Transcribing \(Int((item.progress * 100).rounded()))%…")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+                            .font(Theme.finePrint)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
 
             Spacer()
 
-            TextField("Search transcript", text: $searchQuery)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 180)
+            SearchField(prompt: "Search transcript", text: $searchQuery)
+                .frame(width: 200)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Theme.md)
+        .padding(.vertical, Theme.sm)
     }
 
     private func missingModelBanner(item: FileTranscriptionItem, pack: LanguagePack) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.sm) {
             Image(systemName: "arrow.down.circle.fill")
-                .font(.title3)
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
+                .font(Theme.tagline)
+                .foregroundStyle(Theme.critical)
+            VStack(alignment: .leading, spacing: Theme.xxs) {
                 Text("TinyLID detected \(LanguageDisplayInfo.englishName(for: item.languageCode))")
-                    .font(.subheadline.weight(.semibold))
+                    .font(Theme.captionStrong)
                 Text("Download \"\(pack.displayName)\" (\(String(format: "%.1f", pack.sizeMB)) MB) to transcribe this file offline.")
-                    .font(.caption)
+                    .font(Theme.finePrint)
                     .foregroundStyle(.secondary)
             }
             Spacer()
             Button("Download & Transcribe") {
                 appState.downloadMissingPackAndRetry(itemID: item.id, pack: pack)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .buttonStyle(.primaryPill)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .background(Color.orange.opacity(0.1))
+        .padding(.horizontal, Theme.md)
+        .padding(.vertical, Theme.sm)
+        .background(Theme.parchment)
     }
 
     private func playerSection(player: AVPlayer, isVideo: Bool) -> some View {
@@ -288,7 +289,7 @@ struct FileTranscriberView: View {
                 VideoPlayer(player: player)
                     .frame(height: 190)
             } else {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.sm) {
                     Button {
                         if player.rate == 0 {
                             player.play()
@@ -297,22 +298,22 @@ struct FileTranscriberView: View {
                         }
                     } label: {
                         Image(systemName: player.rate == 0 ? "play.circle.fill" : "pause.circle.fill")
-                            .font(.title2)
+                            .font(Theme.tagline)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.quiet)
 
                     Text(TranscriptExporter.formatTimestampShort(currentPlaybackTime))
-                        .font(.caption.monospacedDigit())
+                        .font(Theme.finePrint.monospacedDigit())
                         .foregroundStyle(.secondary)
 
                     Text("Click any word below to jump playback")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .font(Theme.finePrint)
+                        .foregroundStyle(.secondary)
                     Spacer()
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .background(Color(nsColor: .controlBackgroundColor))
+                .padding(.horizontal, Theme.md)
+                .padding(.vertical, Theme.xs)
+                .background(Theme.parchment)
             }
         }
     }
@@ -322,27 +323,25 @@ struct FileTranscriberView: View {
         let paragraphs = WordJoiner.paragraphs(from: item.words)
 
         return ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Theme.md) {
                 if item.words.isEmpty {
                     Text(item.status == .transcribing ? "Decoding speech…" : "Transcript words will appear here.")
-                        .font(.subheadline)
-                        .foregroundStyle(.tertiary)
+                        .font(Theme.caption)
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 160)
                 } else {
                     ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, group in
                         let startTime = group.first?.start ?? 0
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: Theme.xxs) {
                             Button {
                                 seek(to: startTime)
                             } label: {
                                 Text(TranscriptExporter.formatTimestampShort(startTime))
-                                    .font(.caption2.monospacedDigit().weight(.semibold))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.accentColor.opacity(0.14), in: Capsule())
-                                    .foregroundStyle(Color.accentColor)
+                                    .font(Theme.finePrint.monospacedDigit())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.quiet)
+                            // Aligns the label, not its hover fill, with the paragraph below.
+                            .padding(.leading, -Theme.xs)
 
                             WrappedClickableWordsView(
                                 words: group,
@@ -355,16 +354,16 @@ struct FileTranscriberView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(Theme.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Theme.canvas)
     }
 
     private func fileFooter(_ item: FileTranscriptionItem) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.sm) {
             Text("\(item.words.filter { !$0.isLineBreak }.count) words")
-                .font(.caption)
+                .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
             Spacer()
             Button {
@@ -372,6 +371,7 @@ struct FileTranscriberView: View {
             } label: {
                 Label("Copy Text", systemImage: "doc.on.doc")
             }
+            .buttonStyle(.secondaryPill)
             .disabled(item.words.isEmpty)
 
             Menu {
@@ -383,10 +383,12 @@ struct FileTranscriberView: View {
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
+            .menuStyle(.button)
+            .buttonStyle(.secondaryPill)
+            .fixedSize()
             .disabled(item.words.isEmpty)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
+        .floatingBar()
     }
 
     private func openFiles() {
@@ -466,8 +468,10 @@ private struct WrappedClickableWordsView: View {
     var body: some View {
         let attributed = buildAttributedString()
         Text(attributed)
-            .font(.system(size: 14.5))
-            .lineSpacing(5)
+            .font(Theme.body)
+            .lineSpacing(Theme.bodyLineSpacing)
+            // Every word is a link; keep them ink-colored even where link runs take the tint.
+            .tint(Theme.ink)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.openURL, OpenURLAction { url in
@@ -492,13 +496,13 @@ private struct WrappedClickableWordsView: View {
             let isMatch = !searchQuery.isEmpty && word.text.lowercased().contains(searchQuery)
 
             if isActive {
-                token.backgroundColor = Color.accentColor.opacity(0.28)
-                token.foregroundColor = .primary
+                token.backgroundColor = Theme.primary.opacity(0.25)
+                token.foregroundColor = Theme.ink
             } else if isMatch {
-                token.backgroundColor = Color.yellow.opacity(0.45)
-                token.foregroundColor = .black
+                token.backgroundColor = Theme.hairline
+                token.foregroundColor = Theme.ink
             } else {
-                token.foregroundColor = .primary
+                token.foregroundColor = Theme.ink
             }
             token.link = URL(string: String(format: "tinyasr-seek://%.3f", word.start))
             result.append(token)

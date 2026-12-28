@@ -19,9 +19,8 @@ struct HistoryView: View {
     var body: some View {
         HSplitView {
             VStack(spacing: 0) {
-                VStack(spacing: 8) {
-                    TextField("Search transcripts…", text: $searchQuery)
-                        .textFieldStyle(.roundedBorder)
+                VStack(spacing: Theme.xs) {
+                    SearchField(prompt: "Search transcripts…", text: $searchQuery)
 
                     Picker("Source", selection: $selectedSource) {
                         Text("All").tag(TranscriptSource?.none)
@@ -32,34 +31,33 @@ struct HistoryView: View {
                     .pickerStyle(.segmented)
                     .controlSize(.small)
                 }
-                .padding(12)
+                .padding(Theme.sm)
 
                 Divider()
 
                 if filteredRecords.isEmpty {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.xs) {
                         Image(systemName: "clock")
-                            .font(.system(size: 32))
-                            .foregroundStyle(.tertiary)
+                            .font(Theme.displayMedium)
                         Text(appState.historyStore.records.isEmpty ? "No transcripts yet" : "No matches found")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(Theme.caption)
                     }
+                    .foregroundStyle(Theme.inkMuted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List(filteredRecords, selection: $selectedRecordID) { record in
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Theme.xxs) {
                             HStack {
                                 Image(systemName: record.source.systemImage)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .font(Theme.finePrint)
+                                    .listRowForeground()
                                 Text(record.title)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(Theme.captionStrong)
                                     .lineLimit(1)
                             }
                             Text(record.plainText)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(Theme.finePrint)
+                                .listRowForeground()
                                 .lineLimit(2)
                             HStack {
                                 Text(LanguageDisplayInfo.englishName(for: record.languageCode))
@@ -68,10 +66,10 @@ struct HistoryView: View {
                                 Spacer()
                                 Text(TranscriptExporter.formatDuration(record.durationSeconds))
                             }
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .font(Theme.finePrint)
+                            .listRowForeground()
                         }
-                        .padding(.vertical, 3)
+                        .padding(.vertical, Theme.xxs)
                         .tag(record.id)
                     }
                     .listStyle(.inset)
@@ -87,12 +85,21 @@ struct HistoryView: View {
     @ViewBuilder
     private var detailView: some View {
         if let record = selectedRecord {
-            VStack(spacing: 0) {
+            ScrollView {
+                Text(record.plainText)
+                    .font(Theme.body)
+                    .lineSpacing(Theme.bodyLineSpacing)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Theme.lg)
+            }
+            .background(Theme.canvas)
+            .safeAreaInset(edge: .top, spacing: 0) {
                 HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.xxs) {
                         Text(record.title)
-                            .font(.title3.weight(.semibold))
-                        HStack(spacing: 10) {
+                            .font(Theme.tagline)
+                        HStack(spacing: Theme.xs) {
                             Label(record.source.displayName, systemImage: record.source.systemImage)
                             Label(LanguageDisplayInfo.englishName(for: record.languageCode), systemImage: "globe")
                             Text("\(record.wordCount) words")
@@ -101,7 +108,7 @@ struct HistoryView: View {
                                 Text("in \(app)")
                             }
                         }
-                        .font(.caption)
+                        .font(Theme.finePrint)
                         .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -110,25 +117,14 @@ struct HistoryView: View {
                         selectedRecordID = nil
                     } label: {
                         Image(systemName: "trash")
+                            .foregroundStyle(Theme.critical)
                     }
+                    .buttonStyle(.quiet)
                     .help("Delete transcript")
                 }
-                .padding(18)
-
-                Divider()
-
-                ScrollView {
-                    Text(record.plainText)
-                        .font(.system(size: 15))
-                        .lineSpacing(6)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(22)
-                }
-                .background(Color(nsColor: .textBackgroundColor))
-
-                Divider()
-
+                .floatingBar()
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 HStack {
                     Spacer()
                     Button {
@@ -136,6 +132,7 @@ struct HistoryView: View {
                     } label: {
                         Label("Copy", systemImage: "doc.on.doc")
                     }
+                    .buttonStyle(.secondaryPill)
                     Menu {
                         ForEach(ExportFormat.allCases) { format in
                             Button(format.label) {
@@ -145,10 +142,13 @@ struct HistoryView: View {
                     } label: {
                         Label("Export", systemImage: "square.and.arrow.up")
                     }
+                    .menuStyle(.button)
+                    .buttonStyle(.secondaryPill)
+                    .fixedSize()
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
+                .floatingBar()
             }
+            .studioText()
         } else {
             ContentUnavailableView(
                 "Select a Transcript",

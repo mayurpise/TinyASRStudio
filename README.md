@@ -8,7 +8,7 @@ Everything runs **100% locally on your MacBook** with zero cloud APIs, zero runt
 
 - **Menu Bar Push-to-Talk & Toggle Dictation**
   - Global hotkey anywhere on macOS (default `⌥ Space`; presets include `⌃ Space`, `⌥ D`, `⌘⇧ D`, `⌥⇧ Space`, plus optional Right-Option hold PTT).
-  - Floating non-activating glassmorphic HUD capsule with live audio waveform, streaming text preview, and language pill.
+  - Floating non-activating Liquid Glass HUD (frosted material before macOS 26) with live audio waveform, streaming text preview, and language pill.
   - Auto-pastes finished text into the active app via Accessibility (`⌘V`) and safely restores your previous clipboard contents.
   - Optional context biasing using the active app name and your custom vocabulary.
 - **Full Studio Window**
@@ -33,7 +33,8 @@ TinyASRStudio/
 │           ├── MenuBar/           # FloatingHUDPanel, MenuBarPopoverView
 │           ├── Studio/            # StudioMainView, LiveStudioView, FileTranscriberView,
 │           │                      # HistoryView, ModelManagerView, OnboardingSheetView
-│           └── Settings/          # SettingsView (General, Recognition, Audio, About)
+│           ├── Settings/          # SettingsView (General, Recognition, Audio, About)
+│           └── DesignSystem.swift # Color, type, spacing tokens; buttons, glass, cards
 ├── Tests/
 │   ├── c_integration/             # Native C API test run against real TinyASR models
 │   └── TinyASRStudioTests/        # Swift XCTest unit tests
@@ -46,7 +47,7 @@ TinyASRStudio/
 
 Prerequisites on your MacBook:
 - macOS 14.0+ (Apple Silicon recommended; Intel supported)
-- Xcode Command Line Tools (`xcode-select --install`)
+- Xcode Command Line Tools (`xcode-select --install`); version 26 or later to include Liquid Glass
 - Rust toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
 
 ```bash

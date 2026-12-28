@@ -74,22 +74,19 @@ struct FloatingHUDView: View {
     @State private var isHovering = false
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Theme.sm) {
             statusIndicator
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.xxs) {
+                HStack(spacing: Theme.xs) {
                     Text(headerLabel)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.primary)
+                        .font(Theme.captionStrong)
+                        .lineLimit(2)
+                        .help(headerLabel)
 
                     if appState.dictationPhase == .listening || appState.dictationPhase == .finishing {
                         Text(LanguageDisplayInfo.englishName(for: appState.activeLanguageCode))
-                            .font(.system(size: 10, weight: .medium))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Color.accentColor.opacity(0.18), in: Capsule())
-                            .foregroundStyle(Color.accentColor)
+                            .chip()
                     }
 
                     Spacer()
@@ -99,22 +96,21 @@ struct FloatingHUDView: View {
                             appState.cancelRecording()
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.inkMuted)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.quiet)
                         .help("Cancel dictation")
 
                         Button {
                             Task { await appState.stopRecording() }
                         } label: {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.quiet)
                         .help("Finish and paste")
                     } else if appState.isRecording {
                         Text(TranscriptExporter.formatDuration(appState.sessionElapsedSeconds))
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(Theme.finePrint.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -122,15 +118,12 @@ struct FloatingHUDView: View {
                 previewLine
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.horizontal, Theme.md)
+        .padding(.vertical, Theme.sm)
         .frame(width: 520, height: 104)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.22), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.25), radius: 22, y: 8)
+        .glassSurface()
+        .studioText()
+        .tint(Theme.primary)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {
                 isHovering = hovering
@@ -150,17 +143,16 @@ struct FloatingHUDView: View {
                 .frame(width: 68, height: 34)
         case .completed:
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 26))
-                .foregroundStyle(.green)
+                .font(Theme.tagline)
                 .frame(width: 68, height: 34)
         case .error:
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 26))
-                .foregroundStyle(.orange)
+                .font(Theme.tagline)
+                .foregroundStyle(Theme.critical)
                 .frame(width: 68, height: 34)
         case .idle:
             Image(systemName: "waveform")
-                .font(.system(size: 22))
+                .font(Theme.tagline)
                 .foregroundStyle(.secondary)
                 .frame(width: 68, height: 34)
         }
@@ -184,14 +176,14 @@ struct FloatingHUDView: View {
             Text(appState.settings.triggerMode == .pushToTalk
                  ? "Release \(appState.settings.hotkeyPreset.displayLabel) when finished…"
                  : "Speak now — press \(appState.settings.hotkeyPreset.displayLabel) to finish…")
-                .font(.system(size: 13))
+                .font(Theme.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         } else {
-            (Text(joined.committedText).foregroundColor(.primary)
-                + Text(joined.openText).foregroundColor(.primary)
-                + Text(joined.tailText).foregroundColor(.secondary))
-                .font(.system(size: 13))
+            (Text(joined.committedText).foregroundColor(Theme.ink)
+                + Text(joined.openText).foregroundColor(Theme.ink)
+                + Text(joined.tailText).foregroundColor(Theme.inkMuted))
+                .font(Theme.caption)
                 .lineLimit(2)
                 .truncationMode(.head)
         }
@@ -202,7 +194,7 @@ struct FloatingHUDView: View {
 struct MiniWaveformView: View {
     let level: Float
     var barCount: Int = 12
-    var tint: Color = .accentColor
+    var tint: Color = Theme.primary
 
     private let weights: [Double] = [0.4, 0.7, 0.9, 1.0, 0.85, 0.95, 0.75, 1.0, 0.8, 0.65, 0.9, 0.5]
 
@@ -213,7 +205,7 @@ struct MiniWaveformView: View {
                 let clamped = Double(max(0.08, min(1.0, level)))
                 let barHeight = max(4, 30 * clamped * weight)
                 Capsule()
-                    .fill(tint.gradient)
+                    .fill(tint)
                     .frame(width: 3, height: barHeight)
                     .animation(.easeOut(duration: 0.08), value: level)
             }
