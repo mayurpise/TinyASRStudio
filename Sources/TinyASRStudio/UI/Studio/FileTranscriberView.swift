@@ -57,6 +57,9 @@ struct FileTranscriberView: View {
         .onChange(of: appState.selectedFileID) { _, _ in
             loadPlayerForSelection()
         }
+        .onAppear {
+            loadPlayerForSelection()
+        }
         .onDisappear {
             tearDownPlayer()
         }
@@ -301,6 +304,7 @@ struct FileTranscriberView: View {
                             .font(Theme.tagline)
                     }
                     .buttonStyle(.quiet)
+                    .accessibilityLabel(player.rate == 0 ? "Play" : "Pause")
 
                     Text(TranscriptExporter.formatTimestampShort(currentPlaybackTime))
                         .font(Theme.finePrint.monospacedDigit())

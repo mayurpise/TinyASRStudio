@@ -43,13 +43,17 @@ struct MenuBarPopoverView: View {
         }
     }
 
+    private var isDictating: Bool {
+        appState.activeCaptureMode == .globalDictation
+    }
+
     private var dictateButton: some View {
         Button {
             appState.toggleDictation()
         } label: {
             HStack {
-                Image(systemName: appState.isRecording ? "stop.circle.fill" : "mic.fill")
-                Text(appState.isRecording ? "Stop & Paste" : "Start Dictation")
+                Image(systemName: isDictating ? "stop.circle.fill" : "mic.fill")
+                Text(isDictating ? "Stop & Paste" : "Start Dictation")
                 Spacer()
                 Text(appState.settings.hotkeyPreset.displayLabel)
                     .font(Theme.finePrint)
@@ -57,9 +61,10 @@ struct MenuBarPopoverView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(PillButtonStyle(
-            fill: appState.isRecording ? Theme.criticalFill : Theme.actionFill,
+            fill: isDictating ? Theme.criticalFill : Theme.actionFill,
             compact: false
         ))
+        .disabled(appState.activeCaptureMode == .studioLive)
     }
 
     private var languagePicker: some View {
@@ -68,7 +73,7 @@ struct MenuBarPopoverView: View {
                 .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
             Spacer()
-            Picker("", selection: $appState.settings.selectedLanguageMode) {
+            Picker("Language", selection: $appState.settings.selectedLanguageMode) {
                 Text("Auto-Detect (TinyLID)").tag("auto")
                 ForEach(appState.modelManager.installedLanguageCodes(), id: \.self) { code in
                     Text(LanguageDisplayInfo.englishName(for: code)).tag(code)

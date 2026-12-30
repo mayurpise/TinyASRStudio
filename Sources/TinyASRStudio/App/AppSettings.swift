@@ -56,7 +56,10 @@ public final class AppSettings: ObservableObject {
     }
     /// `"auto"` for TinyLID auto-detection, or an exact language code (e.g. `"en"`, `"zh-Hant"`).
     @Published public var selectedLanguageMode: String {
-        didSet { defaults.set(selectedLanguageMode, forKey: Keys.selectedLanguageMode) }
+        didSet {
+            defaults.set(selectedLanguageMode, forKey: Keys.selectedLanguageMode)
+            if !isAutoDetect { setPreferredVariant(selectedLanguageMode) }
+        }
     }
     @Published public var lastDetectedLanguage: String {
         didSet { defaults.set(lastDetectedLanguage, forKey: Keys.lastDetectedLanguage) }
@@ -146,10 +149,9 @@ public final class AppSettings: ObservableObject {
         selectedLanguageMode == "auto"
     }
 
-    public func setPreferredVariant(_ code: String) {
-        if code.contains("-") || code.contains("_") {
-            let base = ModelCatalog.baseLanguage(of: code)
-            preferredVariants[base] = code
-        }
+    /// Remembers the script variant auto-detection should use; picking the bare language clears it.
+    private func setPreferredVariant(_ code: String) {
+        let base = ModelCatalog.baseLanguage(of: code)
+        preferredVariants[base] = code.lowercased() == base ? nil : code
     }
 }

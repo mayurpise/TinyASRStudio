@@ -25,11 +25,14 @@ public enum TinyASRError: LocalizedError, Sendable {
 /// Thread-safe owner for a loaded `tinyasr_models` instance.
 public final class LoadedModelPack: @unchecked Sendable {
     public let packID: String
+    /// Why the requested TinyPar model was rejected; `nil` when it loaded or was not requested.
+    public let paragraphModelError: String?
     fileprivate let ptr: OpaquePointer
 
-    fileprivate init(packID: String, ptr: OpaquePointer) {
+    fileprivate init(packID: String, ptr: OpaquePointer, paragraphModelError: String?) {
         self.packID = packID
         self.ptr = ptr
+        self.paragraphModelError = paragraphModelError
     }
 
     deinit {
@@ -295,21 +298,24 @@ public final class TinyASREngine: @unchecked Sendable {
                     return
                 }
 
-                var paraLoaded = false
+                var paraError: String?
                 if let paraURL {
                     var paraErr = [CChar](repeating: 0, count: 512)
                     let ok = paraURL.path.withCString { paraPath in
                         tinyasr_set_para_file(ptr, paraPath, &paraErr, paraErr.count)
                     }
-                    paraLoaded = (ok == 1)
+                    if ok != 1 {
+                        let msg = String(cString: paraErr)
+                        paraError = msg.isEmpty ? "The paragraph model could not be loaded." : msg
+                    }
                 }
 
                 tinyasr_enable_platform_parallel(ptr, resolvedThreads)
 
-                let loaded = LoadedModelPack(packID: packID, ptr: ptr)
+                let loaded = LoadedModelPack(packID: packID, ptr: ptr, paragraphModelError: paraError)
 
                 self.cache[packID] = loaded
-                self.loadedConfig[packID] = (hasPara: paraLoaded, threads: resolvedThreads)
+                self.loadedConfig[packID] = (hasPara: paraURL != nil, threads: resolvedThreads)
                 self.touchLRU(packID)
                 self.evictIfNeeded()
                 continuation.resume(returning: loaded)

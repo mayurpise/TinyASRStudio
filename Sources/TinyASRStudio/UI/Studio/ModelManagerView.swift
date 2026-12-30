@@ -65,7 +65,7 @@ struct ModelManagerView: View {
             VStack(alignment: .leading, spacing: Theme.xxs) {
                 Text("Models & Languages")
                     .font(Theme.tagline)
-                Text("\(appState.modelManager.installedPacks.count) packs installed · \(formattedBytes(appState.modelManager.totalDiskBytes)) on disk · INT4 weights stay quantized (~46 MB RAM)")
+                Text("\(appState.modelManager.installedPacks.count) packs installed · \(formattedBytes(appState.modelManager.totalDiskBytes)) on disk · INT4 weights stay quantized (~120 MB RAM per loaded pack)")
                     .font(Theme.finePrint)
                     .foregroundStyle(.secondary)
             }
@@ -185,6 +185,9 @@ struct ModelManagerView: View {
                     appState.asrEngine.evictPack(packID: pack.id)
                     try? appState.modelManager.deletePack(pack)
                     appState.loadedPackIDs = appState.asrEngine.loadedPackIDs()
+                    if !appState.modelManager.installedLanguageCodes().contains(appState.settings.selectedLanguageMode) {
+                        appState.settings.selectedLanguageMode = "auto"
+                    }
                 } label: {
                     Image(systemName: "trash")
                         .foregroundStyle(Theme.critical)

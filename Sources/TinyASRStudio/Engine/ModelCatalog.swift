@@ -416,9 +416,12 @@ public enum ModelCatalog {
     /// Resolves a language or TinyLID code to a `(pack, exactLanguageCode)` pair.
     ///
     /// Priority rules:
-    /// 1. Exact language match (case-insensitive) — prefers installed packs first, then catalog order.
-    /// 2. Alias normalization (`nn -> no-Nynorsk`, `kmr -> ku-Kurmanji`, `ckb -> ku-Sorani`, etc.).
-    /// 3. Base language match (e.g. `"zh"` -> preferred variant in `preferredVariants["zh"]` or `"zh-Hans"`).
+    /// 1. Alias normalization (`nn -> no-Nynorsk`, `kmr -> ku-Kurmanji`, `ckb -> ku-Sorani`, etc.).
+    /// 2. For a bare language (`"zh"`, `"sr"`, `"no"`), the user's variant in `preferredVariants`.
+    /// 3. Exact language match (case-insensitive).
+    /// 4. The preferred variant, then the first variant, of the same base language.
+    ///
+    /// Installed packs win over the others; among equals, catalog order decides.
     public static func resolvePack(
         forLanguageCode rawCode: String,
         installedPackIDs: Set<String> = [],
@@ -441,23 +444,18 @@ public enum ModelCatalog {
             return lhsInstalled && !rhsInstalled
         }
 
-        // 1. Exact match (case-insensitive) on aliased code.
-        for pack in orderedPacks {
-            if let exact = pack.languages.first(where: { $0.lowercased() == lowerAliased }) {
-                return (pack, exact)
-            }
-        }
-
-        // 2. User's preferred variant if the caller only gave a base tag.
-        if let preferredCode {
+        // A bare language takes the user's variant before the exact match.
+        let isBareLanguage = trimmed.lowercased() == base
+        let codesInOrder = isBareLanguage ? [preferredCode, lowerAliased] : [lowerAliased, preferredCode]
+        for code in codesInOrder.compactMap({ $0 }) {
             for pack in orderedPacks {
-                if let match = pack.languages.first(where: { $0.lowercased() == preferredCode }) {
+                if let match = pack.languages.first(where: { $0.lowercased() == code }) {
                     return (pack, match)
                 }
             }
         }
 
-        // 3. First language in a pack matching the base language code.
+        // First language in a pack matching the base language code.
         for pack in orderedPacks {
             if let match = pack.languages.first(where: { baseLanguage(of: $0) == base }) {
                 return (pack, match)
@@ -465,6 +463,22 @@ public enum ModelCatalog {
         }
 
         return nil
+    }
+
+    /// The codes TinyLID may answer with. It hears one language for all script variants and then
+    /// returns the first one listed, so where the user prefers a variant the others are left out.
+    /// Kurdish is exempt: TinyLID tells Sorani and Kurmanji apart.
+    public static func detectionCandidates(
+        installedCodes: [String],
+        preferredVariants: [String: String]
+    ) -> [String] {
+        installedCodes.filter { code in
+            let base = baseLanguage(of: code)
+            guard base != "ku",
+                  let preferred = preferredVariants[base],
+                  installedCodes.contains(preferred) else { return true }
+            return code == preferred
+        }
     }
 
     /// Returns all unique language codes available across the given installed packs.

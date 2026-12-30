@@ -40,6 +40,11 @@ struct OnboardingSheetView: View {
                         .buttonStyle(PillButtonStyle(fill: nil, compact: false))
                 }
                 Spacer()
+                if step < 2 {
+                    Button("Set Up Later") { dismiss() }
+                        .buttonStyle(PillButtonStyle(fill: nil, compact: false))
+                        .keyboardShortcut(.cancelAction)
+                }
                 if step == 0 {
                     Button("Continue") { step = 1 }
                         .buttonStyle(PillButtonStyle(compact: false))
@@ -92,7 +97,7 @@ struct OnboardingSheetView: View {
 
             VStack(alignment: .leading, spacing: Theme.xs) {
                 featureRow("lock.shield.fill", "Audio never leaves your MacBook — zero cloud APIs or fees")
-                featureRow("bolt.fill", "~46 MB RAM per loaded model, up to ~120× realtime on Apple Silicon")
+                featureRow("bolt.fill", "~120 MB RAM per loaded model, up to ~120× realtime on Apple Silicon")
                 featureRow("globe", "75 languages & script variants with automatic TinyLID detection")
                 featureRow("keyboard", "Global dictation (\(appState.settings.hotkeyPreset.displayLabel)) plus drag-and-drop file studio")
             }
@@ -154,6 +159,10 @@ struct OnboardingSheetView: View {
         }
     }
 
+    private var microphoneRefused: Bool {
+        appState.permissions.microphoneStatus == .denied
+    }
+
     private var permissionsStep: some View {
         VStack(alignment: .leading, spacing: Theme.md) {
             Text("macOS Permissions")
@@ -167,9 +176,14 @@ struct OnboardingSheetView: View {
                 title: "Microphone Access",
                 subtitle: "Required for menu bar dictation and Live Studio.",
                 granted: appState.permissions.microphoneGranted,
-                buttonLabel: "Grant Access"
+                buttonLabel: microphoneRefused ? "Open Settings" : "Grant Access"
             ) {
-                Task { _ = await appState.permissions.requestMicrophoneAccess() }
+                // macOS shows its prompt only once; after a refusal only System Settings can grant access.
+                if microphoneRefused {
+                    appState.permissions.openMicrophoneSettings()
+                } else {
+                    Task { _ = await appState.permissions.requestMicrophoneAccess() }
+                }
             }
 
             permissionCard(

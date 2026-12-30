@@ -70,14 +70,18 @@ struct StudioMainView: View {
         }
     }
 
+    private var modelsReady: Bool {
+        appState.modelManager.coreAssetsReady && appState.modelManager.hasAnyPackInstalled
+    }
+
     private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: Theme.xxs) {
             Divider()
             HStack(spacing: Theme.xs) {
                 Circle()
-                    .fill(appState.modelManager.coreAssetsReady && appState.modelManager.hasAnyPackInstalled ? Theme.primary : Theme.critical)
+                    .fill(modelsReady ? Theme.primary : Theme.critical)
                     .frame(width: 7, height: 7)
-                Text(appState.modelManager.hasAnyPackInstalled ? "100% On-Device" : "Models Needed")
+                Text(modelsReady ? "100% On-Device" : "Models Needed")
                     .font(Theme.captionStrong)
             }
             Text("Hotkey: \(appState.settings.hotkeyPreset.displayLabel)")

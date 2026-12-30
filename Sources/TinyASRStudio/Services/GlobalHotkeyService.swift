@@ -48,6 +48,8 @@ public enum HotkeyPreset: String, CaseIterable, Identifiable, Codable, Sendable 
 public final class GlobalHotkeyService {
     public var onPress: (() -> Void)?
     public var onRelease: (() -> Void)?
+    public var onRightOptionPress: (() -> Void)?
+    public var onRightOptionRelease: (() -> Void)?
 
     private var hotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
@@ -62,12 +64,14 @@ public final class GlobalHotkeyService {
         unregister()
     }
 
-    public func register(preset: HotkeyPreset, enableRightOptionPTT: Bool) {
+    /// Returns `false` when macOS refuses the shortcut, for example because another app owns it.
+    public func register(preset: HotkeyPreset, enableRightOptionPTT: Bool) -> Bool {
         unregister()
-        registerCarbonHotKey(keyCode: preset.keyCode, modifiers: preset.carbonModifiers)
+        let registered = registerCarbonHotKey(keyCode: preset.keyCode, modifiers: preset.carbonModifiers)
         if enableRightOptionPTT {
             installRightOptionMonitors()
         }
+        return registered
     }
 
     public func unregister() {
@@ -90,7 +94,7 @@ public final class GlobalHotkeyService {
         rightOptionIsDown = false
     }
 
-    private func registerCarbonHotKey(keyCode: UInt32, modifiers: UInt32) {
+    private func registerCarbonHotKey(keyCode: UInt32, modifiers: UInt32) -> Bool {
         var eventTypes = [
             EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
             EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))
@@ -115,7 +119,7 @@ public final class GlobalHotkeyService {
             return OSStatus(eventNotHandledErr)
         }
 
-        InstallEventHandler(
+        let installStatus = InstallEventHandler(
             GetApplicationEventTarget(),
             callback,
             eventTypes.count,
@@ -123,15 +127,16 @@ public final class GlobalHotkeyService {
             selfPtr,
             &eventHandlerRef
         )
+        guard installStatus == noErr else { return false }
 
-        RegisterEventHotKey(
+        return RegisterEventHotKey(
             keyCode,
             modifiers,
             hotKeyID,
             GetApplicationEventTarget(),
             0,
             &hotKeyRef
-        )
+        ) == noErr
     }
 
     private func installRightOptionMonitors() {
@@ -142,10 +147,10 @@ public final class GlobalHotkeyService {
             let isDown = event.modifierFlags.contains(.option)
             if isDown && !self.rightOptionIsDown {
                 self.rightOptionIsDown = true
-                DispatchQueue.main.async { self.onPress?() }
+                DispatchQueue.main.async { self.onRightOptionPress?() }
             } else if !isDown && self.rightOptionIsDown {
                 self.rightOptionIsDown = false
-                DispatchQueue.main.async { self.onRelease?() }
+                DispatchQueue.main.async { self.onRightOptionRelease?() }
             }
         }
         globalFlagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: handler)

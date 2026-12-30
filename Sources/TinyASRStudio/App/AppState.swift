@@ -148,16 +148,19 @@ public final class AppState: ObservableObject {
     }
 
     private var activeSession: LiveRecognitionSession?
-    private var activeSessionQueue = DispatchQueue(label: "com.tinyasr.studio.coordinator", qos: .userInteractive)
+    private var captureRouter: LiveAudioRouter<LiveRecognitionSession>?
+    /// Identifies the current start; stop and cancel replace it so a start still loading gives up.
+    private var captureToken = UUID()
     private var targetAppName: String?
     private var sessionStartTime: Date?
     private var elapsedTimer: Timer?
     private var dismissHUDTask: Task<Void, Never>?
     private var fileTask: Task<Void, Never>?
+    private var transcribingFileID: UUID?
     private var cancellables = Set<AnyCancellable>()
 
     // Live TinyLID buffering & replay state (matching dkaraush/tinyasr web/index.html thresholds)
-    private var accumulatedChunks: [[Float]] = []
+    private let maxLIDSamples = 25 * 16_000
     private var accumulatedSampleCount: Int = 0
     private var lidStepIndex: Int = 0
     private var lidBusy: Bool = false
@@ -202,24 +205,33 @@ public final class AppState: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
 
+        // @Published emits before the property changes; hop to the next turn so the sinks read the new value.
         settings.$hotkeyPreset
             .dropFirst()
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.configureHotkeys() }
             .store(in: &cancellables)
 
         settings.$rightOptionPTT
             .dropFirst()
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.configureHotkeys() }
             .store(in: &cancellables)
 
         settings.$showDockIcon
             .dropFirst()
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.applyDockPolicy() }
             .store(in: &cancellables)
 
         modelManager.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
+        modelManager.$installedCoreAssets
+            .removeDuplicates()
+            .dropFirst()
             .sink { [weak self] _ in
-                self?.objectWillChange.send()
                 Task { @MainActor in
                     await self?.preloadLIDIfAvailable()
                 }
@@ -235,37 +247,45 @@ public final class AppState: ObservableObject {
     public func configureHotkeys() {
         hotkeyService.onPress = { [weak self] in
             guard let self else { return }
-            self.handleHotkeyPress()
+            if self.settings.triggerMode == .pushToTalk {
+                self.beginHold()
+            } else {
+                self.toggleDictation()
+            }
         }
         hotkeyService.onRelease = { [weak self] in
-            guard let self else { return }
-            self.handleHotkeyRelease()
+            guard let self, self.settings.triggerMode == .pushToTalk else { return }
+            self.endHold()
         }
-        hotkeyService.register(preset: settings.hotkeyPreset, enableRightOptionPTT: settings.rightOptionPTT)
-    }
-
-    private func handleHotkeyPress() {
-        if settings.triggerMode == .pushToTalk {
-            guard !hotkeyHeldForDictation else { return }
-            hotkeyHeldForDictation = true
-            if activeCaptureMode == nil {
-                Task { await startRecording(mode: .globalDictation) }
-            }
-        } else {
-            if activeCaptureMode == .globalDictation {
-                Task { await stopRecording() }
-            } else if activeCaptureMode == nil {
-                Task { await startRecording(mode: .globalDictation) }
-            }
+        // Right Option is always push-to-talk, whatever the shortcut's trigger mode.
+        hotkeyService.onRightOptionPress = { [weak self] in
+            self?.beginHold()
+        }
+        hotkeyService.onRightOptionRelease = { [weak self] in
+            self?.endHold()
+        }
+        if !hotkeyService.register(preset: settings.hotkeyPreset, enableRightOptionPTT: settings.rightOptionPTT) {
+            statusBanner = "The shortcut \(settings.hotkeyPreset.displayLabel) could not be registered. Another app may be using it; choose a different one in Settings."
         }
     }
 
-    private func handleHotkeyRelease() {
-        if settings.triggerMode == .pushToTalk && hotkeyHeldForDictation {
-            hotkeyHeldForDictation = false
-            if activeCaptureMode == .globalDictation {
-                Task { await stopRecording() }
-            }
+    private func beginHold() {
+        guard !hotkeyHeldForDictation else { return }
+        hotkeyHeldForDictation = true
+        Task {
+            guard hotkeyHeldForDictation else { return }
+            await startRecording(mode: .globalDictation)
+        }
+    }
+
+    private func endHold() {
+        guard hotkeyHeldForDictation else { return }
+        hotkeyHeldForDictation = false
+        if activeCaptureMode == .globalDictation {
+            Task { await stopRecording() }
+        } else if activeCaptureMode == nil {
+            // The start may still be waiting for the microphone prompt.
+            captureToken = UUID()
         }
     }
 
@@ -295,7 +315,11 @@ public final class AppState: ObservableObject {
         let lidURL = modelManager.coreAssetURL(.tinyLID)
         let vadURL = modelManager.isInstalled(.sileroVAD) ? modelManager.coreAssetURL(.sileroVAD) : nil
         let threads = UInt32(max(0, settings.threadCount))
-        try? await lidEngine.load(modelURL: lidURL, vadURL: vadURL, threads: threads)
+        do {
+            try await lidEngine.load(modelURL: lidURL, vadURL: vadURL, threads: threads)
+        } catch {
+            statusBanner = "Language detection is unavailable. \(error.localizedDescription)"
+        }
     }
 
     public func clearLiveTranscript() {
@@ -311,6 +335,9 @@ public final class AppState: ObservableObject {
     }
 
     public func startRecording(mode: CaptureMode) async {
+        guard activeCaptureMode == nil else { return }
+        let token = UUID()
+        captureToken = token
         dismissHUDTask?.cancel()
         permissions.refresh()
 
@@ -322,8 +349,10 @@ public final class AppState: ObservableObject {
 
         if !permissions.microphoneGranted {
             let granted = await permissions.requestMicrophoneAccess()
+            guard captureToken == token else { return }
             guard granted else {
                 dictationPhase = .error("Microphone permission required")
+                statusBanner = "Microphone permission required. Enable it in System Settings."
                 if mode == .globalDictation {
                     hudController.show(position: settings.hudPosition)
                     scheduleHUDDismiss(after: 2.2)
@@ -354,23 +383,30 @@ public final class AppState: ObservableObject {
         lidPredictions = []
         lidSpeechSeconds = 0
         sessionElapsedSeconds = 0
-        accumulatedChunks = []
         accumulatedSampleCount = 0
         lidStepIndex = 0
         lidBusy = false
+        captureRouter = nil
         activeLanguageCode = langCode
         statusBanner = nil
 
         do {
             let loadedPack = try await loadModelPack(pack)
+            guard captureToken == token else { return }
             let session = try await asrEngine.startLiveSession(
                 pack: loadedPack,
                 languageCode: langCode,
                 beam: UInt32(max(1, min(8, settings.beamWidth))),
                 lowCPU: settings.lowCPUMode
             )
+            guard captureToken == token else {
+                session.close()
+                return
+            }
             applyContextBias(to: session)
             activeSession = session
+            let router = LiveAudioRouter(session: session, keepsAudio: settings.isAutoDetect)
+            captureRouter = router
 
             audioCapture.onLevelUpdate = { [weak self] level in
                 Task { @MainActor in
@@ -382,7 +418,7 @@ public final class AppState: ObservableObject {
                     self?.handleCaptureError(error)
                 }
             }
-            bindAudioChunkCallback(to: session)
+            bindAudioChunkCallback(to: router)
 
             try audioCapture.start(deviceUID: settings.selectedAudioDeviceUID)
             dictationPhase = .listening
@@ -394,6 +430,7 @@ public final class AppState: ObservableObject {
                 await preloadLIDIfAvailable()
             }
         } catch {
+            guard captureToken == token else { return }
             activeCaptureMode = nil
             activeSession?.close()
             activeSession = nil
@@ -407,7 +444,8 @@ public final class AppState: ObservableObject {
     }
 
     public func stopRecording() async {
-        guard let mode = activeCaptureMode else { return }
+        guard let mode = activeCaptureMode, dictationPhase != .finishing else { return }
+        captureToken = UUID()
         dictationPhase = .finishing
         stopElapsedTimer()
         audioCapture.onPCMChunk = nil
@@ -420,7 +458,9 @@ public final class AppState: ObservableObject {
         activeSession = nil
 
         if let sessionToFinish {
+            let router = captureRouter
             let events = await Task.detached(priority: .userInitiated) {
+                router?.drain()
                 let ev = sessionToFinish.finish()
                 sessionToFinish.close()
                 return ev
@@ -457,7 +497,7 @@ public final class AppState: ObservableObject {
                 plainText: finalText,
                 sourceAppName: targetAppName
             )
-            historyStore.add(record)
+            let saved = historyStore.add(record)
 
             if mode == .globalDictation {
                 let outcome = await TextInjectionService.pasteText(
@@ -465,6 +505,8 @@ public final class AppState: ObservableObject {
                     restoreClipboard: settings.restoreClipboard,
                     autoPaste: settings.autoPasteEnabled
                 )
+                // A new recording may have started while pasting; its phase and HUD win.
+                guard activeCaptureMode == nil else { return }
                 switch outcome {
                 case .pasted:
                     dictationPhase = .completed("Pasted ✓")
@@ -476,7 +518,7 @@ public final class AppState: ObservableObject {
                 scheduleHUDDismiss(after: 1.2)
             } else {
                 dictationPhase = .idle
-                statusBanner = "Saved to History (\(record.wordCount) words)."
+                statusBanner = saved ? "Saved to History (\(record.wordCount) words)." : historyStore.lastError
             }
         } else {
             dictationPhase = .idle
@@ -487,6 +529,7 @@ public final class AppState: ObservableObject {
     }
 
     public func cancelRecording() {
+        captureToken = UUID()
         guard let mode = activeCaptureMode else {
             hudController.hide()
             return
@@ -509,43 +552,54 @@ public final class AppState: ObservableObject {
         }
     }
 
-    private func bindAudioChunkCallback(to session: LiveRecognitionSession) {
-        let captureQueue = activeSessionQueue
-        audioCapture.onPCMChunk = { [weak self, weak session] chunk in
-            guard let session else { return }
-            captureQueue.async {
+    private func bindAudioChunkCallback(to router: LiveAudioRouter<LiveRecognitionSession>) {
+        audioCapture.onPCMChunk = { [weak self] chunk in
+            router.receive(chunk) { session in
                 let events = session.push(samples: chunk)
                 Task { @MainActor [weak self] in
-                    guard let self, self.activeCaptureMode != nil else { return }
-                    self.apply(events: events)
-                    self.recordChunkForLID(chunk)
+                    guard let self, self.activeCaptureMode != nil, self.captureRouter === router else { return }
+                    // After a language switch, the replay already covers what the old session heard.
+                    if router.session === session {
+                        self.apply(events: events)
+                    }
+                    self.recordChunkForLID(sampleCount: chunk.count, router: router)
                 }
             }
         }
     }
 
-    private func recordChunkForLID(_ chunk: [Float]) {
-        guard settings.isAutoDetect, lidEngine.isLoaded else { return }
-        // Buffer up to 25 seconds for replay if TinyLID changes the language mid-recording.
-        let maxSamples = 25 * 16_000
-        if accumulatedSampleCount < maxSamples {
-            accumulatedChunks.append(chunk)
-            accumulatedSampleCount += chunk.count
+    private func recordChunkForLID(sampleCount: Int, router: LiveAudioRouter<LiveRecognitionSession>) {
+        accumulatedSampleCount += sampleCount
+        guard !lidBusy else { return }
+        // Detection hears the first 25 seconds at most. Once it can no longer switch the language,
+        // the replay audio is released, and detection stays off because that audio is gone.
+        guard settings.isAutoDetect,
+              lidStepIndex < lidSchedule.count,
+              lidEngine.isLoaded || accumulatedSampleCount < maxLIDSamples else {
+            lidStepIndex = lidSchedule.count
+            router.stopKeepingAudio()
+            return
         }
-
-        guard !lidBusy, lidStepIndex < lidSchedule.count else { return }
+        guard lidEngine.isLoaded else { return }
         let step = lidSchedule[lidStepIndex]
         let minRawSamples = Int(step.speechSec * 16_000)
         guard accumulatedSampleCount >= minRawSamples else { return }
 
         lidBusy = true
-        let snapshot = accumulatedChunks.flatMap { $0 }
-        let installedCodes = modelManager.installedLanguageCodes()
+        let snapshot = Array(router.keptChunks.flatMap { $0 }.prefix(maxLIDSamples))
+        let candidates = ModelCatalog.detectionCandidates(
+            installedCodes: modelManager.installedLanguageCodes(),
+            preferredVariants: settings.preferredVariants
+        )
 
         Task { [weak self] in
             guard let self else { return }
             let topResult = await self.lidEngine.predictTop(pcm16k: snapshot, topK: 5)
+            guard self.captureRouter === router else { return }
             guard topResult.speechSeconds >= step.speechSec else {
+                if snapshot.count >= self.maxLIDSamples {
+                    self.lidStepIndex = self.lidSchedule.count
+                }
                 self.lidBusy = false
                 return
             }
@@ -554,7 +608,8 @@ public final class AppState: ObservableObject {
             self.lidPredictions = topResult.predictions
             self.lidStepIndex += 1
 
-            let candidate = await self.lidEngine.detect(pcm16k: snapshot, candidates: installedCodes)
+            let candidate = await self.lidEngine.detect(pcm16k: snapshot, candidates: candidates)
+            guard self.captureRouter === router else { return }
             if let candidate,
                candidate.probability >= step.minProb,
                let resolved = ModelCatalog.resolvePack(
@@ -565,15 +620,20 @@ public final class AppState: ObservableObject {
                self.modelManager.isInstalled(resolved.pack),
                resolved.languageCode.lowercased() != self.activeLanguageCode.lowercased(),
                self.activeCaptureMode != nil {
-                await self.switchLiveSession(to: resolved.pack, languageCode: resolved.languageCode)
+                await self.switchLiveSession(to: resolved.pack, languageCode: resolved.languageCode, router: router)
+                guard self.captureRouter === router else { return }
             }
             self.lidBusy = false
         }
     }
 
-    private func switchLiveSession(to pack: LanguagePack, languageCode: String) async {
-        guard activeCaptureMode != nil else { return }
-        let chunksSnapshot = accumulatedChunks
+    private func switchLiveSession(
+        to pack: LanguagePack,
+        languageCode: String,
+        router: LiveAudioRouter<LiveRecognitionSession>
+    ) async {
+        // Stop, cancel and a new recording all replace the active session, which makes this switch stale.
+        guard let previous = activeSession else { return }
         do {
             let loadedPack = try await loadModelPack(pack)
             let newSession = try await asrEngine.startLiveSession(
@@ -584,23 +644,23 @@ public final class AppState: ObservableObject {
             )
             applyContextBias(to: newSession)
 
-            let replayedEvents = await Task.detached(priority: .userInitiated) {
-                var all: [TranscriptEvent] = []
-                for ch in chunksSnapshot {
-                    all.append(contentsOf: newSession.push(samples: ch))
+            var replayedEvents: [TranscriptEvent] = []
+            var replayedCount = 0
+            while true {
+                guard activeSession === previous else {
+                    newSession.close()
+                    return
                 }
-                return all
-            }.value
-
-            guard activeCaptureMode != nil else {
-                newSession.close()
-                return
+                let pending = router.handOff(to: newSession, after: replayedCount)
+                if pending.isEmpty { break }
+                replayedEvents += await Task.detached(priority: .userInitiated) {
+                    pending.flatMap { newSession.push(samples: $0) }
+                }.value
+                replayedCount += pending.count
             }
 
-            let oldSession = activeSession
             activeSession = newSession
-            bindAudioChunkCallback(to: newSession)
-            oldSession?.close()
+            previous.close()
 
             activeLanguageCode = languageCode
             settings.lastDetectedLanguage = languageCode
@@ -609,7 +669,10 @@ public final class AppState: ObservableObject {
             tailWords = []
             apply(events: replayedEvents)
         } catch {
-            // Keep existing session alive if switching failed.
+            // The existing session keeps running.
+            if activeSession === previous {
+                statusBanner = "Could not switch to \(LanguageDisplayInfo.englishName(for: languageCode)). \(error.localizedDescription)"
+            }
         }
     }
 
@@ -653,8 +716,7 @@ public final class AppState: ObservableObject {
         } else {
             if let resolved = ModelCatalog.resolvePack(
                 forLanguageCode: settings.selectedLanguageMode,
-                installedPackIDs: installed,
-                preferredVariants: settings.preferredVariants
+                installedPackIDs: installed
             ), installed.contains(resolved.pack.id) {
                 return resolved
             }
@@ -682,6 +744,9 @@ public final class AppState: ObservableObject {
             threads: threads
         )
         loadedPackIDs = asrEngine.loadedPackIDs()
+        if let reason = loaded.paragraphModelError {
+            statusBanner = "Automatic paragraphs are unavailable. \(reason)"
+        }
         return loaded
     }
 
@@ -718,6 +783,9 @@ public final class AppState: ObservableObject {
     }
 
     public func removeFile(id: UUID) {
+        if id == transcribingFileID {
+            fileTask?.cancel()
+        }
         fileQueue.removeAll { $0.id == id }
         if selectedFileID == id {
             selectedFileID = fileQueue.first?.id
@@ -726,24 +794,30 @@ public final class AppState: ObservableObject {
 
     public func downloadMissingPackAndRetry(itemID: UUID, pack: LanguagePack) {
         Task {
-            try? await modelManager.downloadPack(pack)
-            retryFile(id: itemID)
+            do {
+                try await modelManager.downloadPack(pack)
+                retryFile(id: itemID)
+            } catch let error as URLError where error.code == .cancelled {
+                // Cancelled in Models: the item keeps offering the download.
+            } catch {
+                updateFile(id: itemID) {
+                    $0.status = .failed
+                    $0.errorMessage = error.localizedDescription
+                }
+            }
         }
     }
 
-    public func cancelActiveFileTranscription() {
-        fileTask?.cancel()
-        fileTask = nil
-        isTranscribingFile = false
-    }
-
     private func processNextQueuedFile() async {
+        // Two retries can arrive together when they waited for the same download.
+        guard !isTranscribingFile else { return }
         guard let idx = fileQueue.firstIndex(where: { $0.status == .queued }) else {
             isTranscribingFile = false
             return
         }
         isTranscribingFile = true
         let itemID = fileQueue[idx].id
+        transcribingFileID = itemID
         let itemURL = fileQueue[idx].info.url
         let fileName = fileQueue[idx].info.fileName
         let expectedDuration = fileQueue[idx].info.durationSeconds
@@ -816,7 +890,7 @@ public final class AppState: ObservableObject {
                 let vocabForContext = self.settings.customVocabulary.trimmingCharacters(in: .whitespacesAndNewlines)
                 job.setContext(title: titleForContext, description: vocabForContext.isEmpty ? nil : vocabForContext, caption: nil, score: 1.5)
 
-                let (collectedWords, audioDuration, rtf) = try await Task.detached(priority: .userInitiated) { [weak self] () -> ([TimedWord], Double, Double?) in
+                let decoding = Task.detached(priority: .userInitiated) { [weak self] () -> ([TimedWord], Double, Double?) in
                     defer { job.close() }
                     var totalPushedSamples = 0
                     var words: [TimedWord] = []
@@ -851,7 +925,12 @@ public final class AppState: ObservableObject {
                     let duration = max(expectedDuration, Double(totalPushedSamples) / 16_000.0)
                     let factor: Double? = duration > 0 ? duration / wallElapsed : nil
                     return (words, duration, factor)
-                }.value
+                }
+                let (collectedWords, audioDuration, rtf) = try await withTaskCancellationHandler {
+                    try await decoding.value
+                } onCancel: {
+                    decoding.cancel()
+                }
 
                 self.updateFile(id: itemID) {
                     $0.status = .completed

@@ -46,6 +46,22 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertEqual(uz?.languageCode, "uz-Cyrl")
     }
 
+    func testPreferredVariantWinsOverBareLanguageButNotOverExplicitVariant() {
+        let preferred = ["sr": "sr_latn", "no": "no-Nynorsk"]
+        XCTAssertEqual(ModelCatalog.resolvePack(forLanguageCode: "sr", preferredVariants: preferred)?.languageCode, "sr_latn")
+        XCTAssertEqual(ModelCatalog.resolvePack(forLanguageCode: "no", preferredVariants: preferred)?.languageCode, "no-Nynorsk")
+        XCTAssertEqual(ModelCatalog.resolvePack(forLanguageCode: "nb", preferredVariants: preferred)?.languageCode, "no-Bokmål")
+        XCTAssertEqual(ModelCatalog.resolvePack(forLanguageCode: "sr")?.languageCode, "sr")
+    }
+
+    func testDetectionCandidatesKeepOnlyThePreferredVariant() {
+        let candidates = ModelCatalog.detectionCandidates(
+            installedCodes: ["en", "zh-Hans", "zh-Hant", "uz-Latn", "uz-Cyrl", "ku-Kurmanji", "ku-Sorani"],
+            preferredVariants: ["zh": "zh-Hant", "ku": "ku-Sorani", "sr": "sr_latn"]
+        )
+        XCTAssertEqual(candidates, ["en", "zh-Hant", "uz-Latn", "uz-Cyrl", "ku-Kurmanji", "ku-Sorani"])
+    }
+
     func testBengaliResolutionPrefersInstalledOrDedicatedPack() {
         let defaultBN = ModelCatalog.resolvePack(forLanguageCode: "bn")
         XCTAssertEqual(defaultBN?.pack.id, "bn.tzf")

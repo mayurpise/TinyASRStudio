@@ -28,6 +28,8 @@ public final class TinyLIDEngine: @unchecked Sendable {
     private var model: OpaquePointer?
     private var hasVAD = false
     private var languageCodes: [String] = []
+    private let loadedLock = NSLock()
+    private var loaded = false
 
     public init() {}
 
@@ -38,8 +40,9 @@ public final class TinyLIDEngine: @unchecked Sendable {
         }
     }
 
+    /// Read for every audio chunk on the main thread, so it must not wait for a detection on `queue`.
     public var isLoaded: Bool {
-        queue.sync { model != nil }
+        loadedLock.withLock { loaded }
     }
 
     public func load(modelURL: URL, vadURL: URL?, threads: UInt32 = 0) async throws {
@@ -52,7 +55,7 @@ public final class TinyLIDEngine: @unchecked Sendable {
                         guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return nil }
                         return tinylid_load(base, raw.count)
                     }
-                    guard let loaded = loadedOpt else {
+                    guard let newModel = loadedOpt else {
                         throw TinyASRError.loadFailed("Invalid TinyLID model file at \(modelURL.lastPathComponent)")
                     }
 
@@ -60,18 +63,18 @@ public final class TinyLIDEngine: @unchecked Sendable {
                     if let vadURL, let vadData = try? Data(contentsOf: vadURL), !vadData.isEmpty {
                         let rc = vadData.withUnsafeBytes { raw -> Int32 in
                             guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return -1 }
-                            return tinylid_set_vad(loaded, base, raw.count)
+                            return tinylid_set_vad(newModel, base, raw.count)
                         }
                         vadAttached = (rc == 0)
                     }
 
-                    tinylid_enable_platform_parallel(loaded, resolvedThreads)
+                    tinylid_enable_platform_parallel(newModel, resolvedThreads)
 
-                    let count = tinylid_num_languages(loaded)
+                    let count = tinylid_num_languages(newModel)
                     var codes: [String] = []
                     codes.reserveCapacity(Int(count))
                     for i in 0..<count {
-                        if let ptr = tinylid_language(loaded, i) {
+                        if let ptr = tinylid_language(newModel, i) {
                             codes.append(String(cString: ptr))
                         }
                     }
@@ -79,9 +82,10 @@ public final class TinyLIDEngine: @unchecked Sendable {
                     if let old = self.model {
                         tinylid_free(old)
                     }
-                    self.model = loaded
+                    self.model = newModel
                     self.hasVAD = vadAttached
                     self.languageCodes = codes
+                    self.loadedLock.withLock { self.loaded = true }
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)

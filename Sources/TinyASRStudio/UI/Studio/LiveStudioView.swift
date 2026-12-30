@@ -78,11 +78,6 @@ struct LiveStudioView: View {
             }
             .frame(maxWidth: 230)
             .disabled(appState.activeCaptureMode != nil)
-            .onChange(of: appState.settings.selectedLanguageMode) { _, newValue in
-                if newValue != "auto" {
-                    appState.settings.setPreferredVariant(newValue)
-                }
-            }
 
             Button("Clear") {
                 appState.clearLiveTranscript()
@@ -126,7 +121,7 @@ struct LiveStudioView: View {
                                 .foregroundStyle(.secondary)
                             Text("Ready to transcribe locally")
                                 .font(Theme.tagline)
-                            Text("Click **Start Live Studio**, or press **\(appState.settings.hotkeyPreset.displayLabel)** from any app for instant dictation.\nAll speech recognition runs on-device with TinyASR (~46 MB RAM).")
+                            Text("Click **Start Live Studio**, or press **\(appState.settings.hotkeyPreset.displayLabel)** from any app for instant dictation.\nAll speech recognition runs on-device with TinyASR (~120 MB RAM).")
                                 .font(Theme.caption)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
