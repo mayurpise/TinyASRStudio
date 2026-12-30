@@ -41,7 +41,6 @@ else
   CURRENT_COMMIT="$(git -C "$SRC_DIR" rev-parse HEAD 2>/dev/null || echo "")"
   if [[ "$CURRENT_COMMIT" != "$TINYASR_COMMIT" ]]; then
     echo "==> Updating dkaraush/tinyasr to pinned commit $TINYASR_COMMIT..."
-    git -C "$SRC_DIR" sparse-checkout set Cargo.toml LICENSE README.md src include
     git -C "$SRC_DIR" fetch --depth 1 origin "$TINYASR_COMMIT" || git -C "$SRC_DIR" fetch origin
     git -C "$SRC_DIR" checkout "$TINYASR_COMMIT"
   else
