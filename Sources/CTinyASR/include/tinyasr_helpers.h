@@ -38,8 +38,9 @@ void tinyasr_enable_platform_parallel(tinyasr_models *m, uint32_t threads);
 void tinylid_enable_platform_parallel(TinylidModel *m, uint32_t threads);
 
 /**
- * Streams a gzip-compressed (or already uncompressed) file from src_path to dst_path
- * using zlib and an atomic temporary file rename.
+ * Streams a gzip-compressed file from src_path to dst_path using zlib and an
+ * atomic temporary file rename. Input that is not gzip is an error: a server can
+ * answer a model download with a web page and status 200.
  * Returns 1 on success, or 0 on failure with a NUL-terminated reason in err.
  */
 int tinyasr_gunzip_file(const char *src_path, const char *dst_path, char *err, size_t err_len);

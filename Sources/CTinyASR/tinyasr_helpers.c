@@ -153,6 +153,14 @@ int tinyasr_gunzip_file(const char *src_path, const char *dst_path, char *err, s
         return 0;
     }
 
+    /* zlib copies input that has no gzip header through unchanged. */
+    if (gzdirect(gz)) {
+        write_err(err, err_len, "The downloaded file is not a gzip archive.");
+        gzclose(gz);
+        free(tmp_path);
+        return 0;
+    }
+
     FILE *out = fopen(tmp_path, "wb");
     if (out == NULL) {
         char msg[256];

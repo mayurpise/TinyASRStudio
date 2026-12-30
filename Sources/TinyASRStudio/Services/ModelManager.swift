@@ -33,6 +33,7 @@ public final class ModelManager: NSObject, ObservableObject {
     public let modelsDirectory: URL
 
     private var urlSession: URLSession!
+    private var inFlightDownloads: [String: Task<Void, Error>] = [:]
     private var taskContexts: [Int: DownloadTaskContext] = [:]
 
     private final class DownloadTaskContext {
@@ -211,9 +212,34 @@ public final class ModelManager: NSObject, ObservableObject {
         expectedBytes: Int64,
         isCoreAsset: CoreAsset?
     ) async throws {
-        if activeDownloads[id] != nil {
-            return
+        if let running = inFlightDownloads[id] {
+            return try await running.value
         }
+        let task = Task {
+            try await performDownload(
+                id: id,
+                label: label,
+                primaryURL: primaryURL,
+                fallbackURL: fallbackURL,
+                destinationURL: destinationURL,
+                expectedBytes: expectedBytes,
+                isCoreAsset: isCoreAsset
+            )
+        }
+        inFlightDownloads[id] = task
+        defer { inFlightDownloads[id] = nil }
+        try await task.value
+    }
+
+    private func performDownload(
+        id: String,
+        label: String,
+        primaryURL: URL,
+        fallbackURL: URL,
+        destinationURL: URL,
+        expectedBytes: Int64,
+        isCoreAsset: CoreAsset?
+    ) async throws {
         try FileManager.default.createDirectory(at: modelsDirectory, withIntermediateDirectories: true)
         activeDownloads[id] = DownloadProgress(
             id: id,

@@ -79,9 +79,16 @@ public enum MediaFileLoader {
         chunkSamples: Int = defaultChunkSamples,
         onChunk: ([Float]) throws -> Bool
     ) async throws {
+        var delivered = false
         do {
-            try await streamWithAVFoundation(url: url, chunkSamples: chunkSamples, onChunk: onChunk)
+            try await streamWithAVFoundation(url: url, chunkSamples: chunkSamples) { chunk in
+                delivered = true
+                return try onChunk(chunk)
+            }
         } catch let avError {
+            // ffmpeg starts over at zero, which would repeat the audio already delivered.
+            if delivered { throw avError }
+            try Task.checkCancellation()
             if let ffmpegPath = findFFmpeg() {
                 try streamWithFFmpeg(ffmpegPath: ffmpegPath, url: url, chunkSamples: chunkSamples, onChunk: onChunk)
             } else {
@@ -200,9 +207,9 @@ public enum MediaFileLoader {
             "pipe:1"
         ]
         let stdout = Pipe()
-        let stderr = Pipe()
         process.standardOutput = stdout
-        process.standardError = stderr
+        // An undrained pipe would fill up and stall ffmpeg on a file with many decode errors.
+        process.standardError = FileHandle.nullDevice
 
         try process.run()
         defer {
@@ -236,9 +243,7 @@ public enum MediaFileLoader {
 
         process.waitUntilExit()
         if process.terminationStatus != 0 {
-            let errData = stderr.fileHandleForReading.readDataToEndOfFile()
-            let msg = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw MediaLoaderError.readerFailed(msg?.isEmpty == false ? msg! : "ffmpeg exited with code \(process.terminationStatus)")
+            throw MediaLoaderError.readerFailed("ffmpeg exited with code \(process.terminationStatus)")
         }
 
         let alignedCount = (pending.count / MemoryLayout<Float>.size) * MemoryLayout<Float>.size

@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
     assert(t0 >= 0.0);
 
     char asr_gz[512], vad_gz[512], lid_gz[512], par_gz[512];
-    char asr_raw[512], vad_raw[512], lid_raw[512], par_raw[512], vad_copy[512];
+    char asr_raw[512], vad_raw[512], lid_raw[512], par_raw[512], not_gzip_out[512];
     snprintf(asr_gz, sizeof(asr_gz), "%s/en-ru-uk.tzf.gz", dir);
     snprintf(vad_gz, sizeof(vad_gz), "%s/silero_vad.onnx.gz", dir);
     snprintf(lid_gz, sizeof(lid_gz), "%s/tinylid.bin.gz", dir);
@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
     snprintf(vad_raw, sizeof(vad_raw), "%s/silero_vad.onnx", dir);
     snprintf(lid_raw, sizeof(lid_raw), "%s/tinylid.bin", dir);
     snprintf(par_raw, sizeof(par_raw), "%s/tinypar.tpar", dir);
-    snprintf(vad_copy, sizeof(vad_copy), "%s/silero_vad_passthrough.onnx", dir);
+    snprintf(not_gzip_out, sizeof(not_gzip_out), "%s/not_gzip.out", dir);
 
     printf("[3] Decompressing model assets with tinyasr_gunzip_file...\n");
     err[0] = '\0';
@@ -100,9 +100,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "gunzip par failed: %s\n", err);
         return 1;
     }
-    /* Verify transparent pass-through for an already uncompressed file. */
-    if (!tinyasr_gunzip_file(vad_raw, vad_copy, err, sizeof(err))) {
-        fprintf(stderr, "gunzip passthrough failed: %s\n", err);
+    /* A file that is not gzip must be rejected and must not reach the destination. */
+    if (tinyasr_gunzip_file(vad_raw, not_gzip_out, err, sizeof(err)) || fopen(not_gzip_out, "rb") != NULL) {
+        fprintf(stderr, "gunzip installed a file that is not gzip\n");
         return 1;
     }
 
@@ -163,9 +163,11 @@ int main(int argc, char **argv) {
 
     const char *ev_push = tinyasr_session_push(session, pcm, total_samples);
     check_json_array("tinyasr_session_push", ev_push);
+    /* The next call on the session invalidates this string. */
+    printf("    session_push=%s\n", ev_push);
     const char *ev_fin = tinyasr_session_finish(session);
     check_json_array("tinyasr_session_finish", ev_fin);
-    printf("    session_push=%s\n    session_finish=%s\n", ev_push, ev_fin);
+    printf("    session_finish=%s\n", ev_fin);
     tinyasr_session_free(session);
 
     printf("[8] Running file transcription push/finish/drain...\n");

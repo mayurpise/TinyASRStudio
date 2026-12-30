@@ -30,6 +30,16 @@ struct HistoryView: View {
                     }
                     .pickerStyle(.segmented)
                     .controlSize(.small)
+
+                    if let err = appState.historyStore.lastError {
+                        HStack {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.critical)
+                            Text(err).font(Theme.caption)
+                            Spacer()
+                            Button("Dismiss") { appState.historyStore.lastError = nil }
+                                .buttonStyle(.secondaryPill)
+                        }
+                    }
                 }
                 .padding(Theme.sm)
 
