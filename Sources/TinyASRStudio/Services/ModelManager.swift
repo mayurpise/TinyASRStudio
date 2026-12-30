@@ -101,10 +101,6 @@ public final class ModelManager: NSObject, ObservableObject {
         modelsDirectory.appendingPathComponent(pack.file)
     }
 
-    public func localURL(forPackID packID: String) -> URL {
-        modelsDirectory.appendingPathComponent(packID)
-    }
-
     public func coreAssetURL(_ asset: CoreAsset) -> URL {
         modelsDirectory.appendingPathComponent(asset.localFile)
     }
@@ -200,14 +196,6 @@ public final class ModelManager: NSObject, ObservableObject {
 
     public func deletePack(_ pack: LanguagePack) throws {
         let url = localURL(forPack: pack)
-        if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
-        }
-        refreshInventory()
-    }
-
-    public func deleteCoreAsset(_ asset: CoreAsset) throws {
-        let url = coreAssetURL(asset)
         if FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)
         }

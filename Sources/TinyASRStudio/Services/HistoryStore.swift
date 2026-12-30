@@ -46,16 +46,6 @@ public final class HistoryStore: ObservableObject {
         save()
     }
 
-    public func delete(id: UUID) {
-        records.removeAll { $0.id == id }
-        save()
-    }
-
-    public func clearAll() {
-        records.removeAll()
-        save()
-    }
-
     public func filtered(query: String, source: TranscriptSource?) -> [TranscriptRecord] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return records.filter { record in

@@ -25,33 +25,11 @@ public enum TinyASRError: LocalizedError, Sendable {
 /// Thread-safe owner for a loaded `tinyasr_models` instance.
 public final class LoadedModelPack: @unchecked Sendable {
     public let packID: String
-    public let supportedLanguages: [String]
-    public let chunkMilliseconds: UInt32
-    public let hasParagraphModel: Bool
     fileprivate let ptr: OpaquePointer
-    fileprivate let queue: DispatchQueue
 
-    fileprivate init(
-        packID: String,
-        ptr: OpaquePointer,
-        hasParagraphModel: Bool,
-        queue: DispatchQueue
-    ) {
+    fileprivate init(packID: String, ptr: OpaquePointer) {
         self.packID = packID
         self.ptr = ptr
-        self.hasParagraphModel = hasParagraphModel
-        self.queue = queue
-        self.chunkMilliseconds = tinyasr_chunk_ms(ptr)
-
-        let count = tinyasr_lang_count(ptr)
-        var langs: [String] = []
-        langs.reserveCapacity(Int(count))
-        for i in 0..<count {
-            if let cStr = tinyasr_lang(ptr, i) {
-                langs.append(String(cString: cStr))
-            }
-        }
-        self.supportedLanguages = langs
     }
 
     deinit {
@@ -206,14 +184,7 @@ public final class FileRecognitionJob: @unchecked Sendable {
     public func drainNext() -> [[TimedWord]] {
         queue.sync {
             guard let ptr = self.handle else { return [] }
-            var batches: [[TimedWord]] = []
-            while let raw = tinyasr_file_next(ptr) {
-                let data = Data(bytes: raw, count: strlen(raw))
-                if let words = try? decoder.decode([TimedWord].self, from: data), !words.isEmpty {
-                    batches.append(words)
-                }
-            }
-            return batches
+            return drain(ptr)
         }
     }
 
@@ -221,15 +192,19 @@ public final class FileRecognitionJob: @unchecked Sendable {
         queue.sync {
             guard let ptr = self.handle else { return [] }
             tinyasr_file_finish(ptr)
-            var batches: [[TimedWord]] = []
-            while let raw = tinyasr_file_next(ptr) {
-                let data = Data(bytes: raw, count: strlen(raw))
-                if let words = try? decoder.decode([TimedWord].self, from: data), !words.isEmpty {
-                    batches.append(words)
-                }
-            }
-            return batches
+            return drain(ptr)
         }
+    }
+
+    private func drain(_ ptr: OpaquePointer) -> [[TimedWord]] {
+        var batches: [[TimedWord]] = []
+        while let raw = tinyasr_file_next(ptr) {
+            let data = Data(bytes: raw, count: strlen(raw))
+            if let words = try? decoder.decode([TimedWord].self, from: data), !words.isEmpty {
+                batches.append(words)
+            }
+        }
+        return batches
     }
 
     public func progress() -> Float {
@@ -331,13 +306,7 @@ public final class TinyASREngine: @unchecked Sendable {
 
                 tinyasr_enable_platform_parallel(ptr, resolvedThreads)
 
-                let sessionQueue = DispatchQueue(label: "com.tinyasr.studio.asr.\(packID)", qos: .userInteractive)
-                let loaded = LoadedModelPack(
-                    packID: packID,
-                    ptr: ptr,
-                    hasParagraphModel: paraLoaded,
-                    queue: sessionQueue
-                )
+                let loaded = LoadedModelPack(packID: packID, ptr: ptr)
 
                 self.cache[packID] = loaded
                 self.loadedConfig[packID] = (hasPara: paraLoaded, threads: resolvedThreads)

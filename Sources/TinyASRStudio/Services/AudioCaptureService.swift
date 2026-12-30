@@ -59,10 +59,6 @@ public final class AudioCaptureService: @unchecked Sendable {
         stop()
     }
 
-    public var capturing: Bool {
-        stateQueue.sync { isRunning }
-    }
-
     /// Lists available audio input devices using CoreAudio.
     public static func availableInputDevices() -> [AudioInputDevice] {
         var devices: [AudioInputDevice] = [.systemDefault]

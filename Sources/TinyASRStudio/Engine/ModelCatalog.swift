@@ -398,10 +398,6 @@ public enum ModelCatalog {
         allPacks.first { $0.id == id }
     }
 
-    public static var starterPack: LanguagePack {
-        pack(withID: defaultStarterPackID) ?? allPacks[0]
-    }
-
     /// Alias normalization from TinyLID codes to exact TinyASR pack language codes.
     private static let lidAliasMap: [String: String] = [
         "nn": "no-Nynorsk",
@@ -420,7 +416,7 @@ public enum ModelCatalog {
     /// Resolves a language or TinyLID code to a `(pack, exactLanguageCode)` pair.
     ///
     /// Priority rules:
-    /// 1. Exact language match (case-insensitive) — prefers installed packs first; for `"bn"`, prefers `"bn.tzf"` over `"gu-bn-pa-si-or-as.tzf"`.
+    /// 1. Exact language match (case-insensitive) — prefers installed packs first, then catalog order.
     /// 2. Alias normalization (`nn -> no-Nynorsk`, `kmr -> ku-Kurmanji`, `ckb -> ku-Sorani`, etc.).
     /// 3. Base language match (e.g. `"zh"` -> preferred variant in `preferredVariants["zh"]` or `"zh-Hans"`).
     public static func resolvePack(
@@ -438,18 +434,11 @@ public enum ModelCatalog {
         // Check if the user has a preferred variant for this base code.
         let preferredCode = preferredVariants[base]?.lowercased()
 
-        // Order candidate packs: installed first, and for Bengali prefer dedicated bn.tzf.
+        // Order candidate packs: installed first.
         let orderedPacks = allPacks.sorted { lhs, rhs in
             let lhsInstalled = installedPackIDs.contains(lhs.id)
             let rhsInstalled = installedPackIDs.contains(rhs.id)
-            if lhsInstalled != rhsInstalled {
-                return lhsInstalled && !rhsInstalled
-            }
-            if base == "bn" {
-                if lhs.id == "bn.tzf" && rhs.id != "bn.tzf" { return true }
-                if rhs.id == "bn.tzf" && lhs.id != "bn.tzf" { return false }
-            }
-            return false
+            return lhsInstalled && !rhsInstalled
         }
 
         // 1. Exact match (case-insensitive) on aliased code.

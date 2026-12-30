@@ -128,7 +128,6 @@ public final class AppState: ObservableObject {
     @Published public var activeCaptureMode: CaptureMode?
     @Published public var audioLevel: Float = 0
     @Published public var activeLanguageCode: String = "en"
-    @Published public var activePackID: String?
     @Published public var loadedPackIDs: [String] = []
     @Published public var committedWords: [TimedWord] = []
     @Published public var openWords: [TimedWord] = []
@@ -188,14 +187,6 @@ public final class AppState: ObservableObject {
 
     public var liveDisplayText: (committedText: String, openText: String, tailText: String) {
         WordJoiner.joinLive(committed: committedWords, open: openWords, tail: tailWords)
-    }
-
-    public var hudPreviewText: String {
-        let joined = liveDisplayText
-        let full = (joined.committedText + joined.openText + joined.tailText)
-            .replacingOccurrences(of: "\n", with: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return full
     }
 
     private func setupBindings() {
@@ -368,7 +359,6 @@ public final class AppState: ObservableObject {
         lidStepIndex = 0
         lidBusy = false
         activeLanguageCode = langCode
-        activePackID = pack.id
         statusBanner = nil
 
         do {
@@ -613,7 +603,6 @@ public final class AppState: ObservableObject {
             oldSession?.close()
 
             activeLanguageCode = languageCode
-            activePackID = pack.id
             settings.lastDetectedLanguage = languageCode
             committedWords = []
             openWords = []
