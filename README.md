@@ -13,6 +13,9 @@
   <a href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
     <img src="https://img.shields.io/badge/Download-macOS%20DMG-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" />
   </a>
+  <a href="https://mayurpise.github.io/TinyASRStudio/">
+    <img src="https://img.shields.io/badge/Website-Live%20Page-1D1D1F?style=for-the-badge&logo=githubpages&logoColor=white" alt="TinyASR Studio Website" />
+  </a>
   <a href="https://github.com/mayurpise/TinyASRStudio/releases/latest">
     <img src="https://img.shields.io/github/v/release/mayurpise/TinyASRStudio?style=for-the-badge&label=Release" alt="Latest Release" />
   </a>

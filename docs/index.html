@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+
+  <title>TinyASR Studio — 100% Local Speech-to-Text &amp; Dictation for macOS</title>
+  <meta name="description" content="Fast, 100% offline speech recognition studio and global menu bar dictation for macOS. Powered by Telegram's TinyASR — ~46 MB RAM per INT4 model, up to ~120x faster than real time on Apple Silicon." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mayurpise.github.io/TinyASRStudio/" />
+  <meta property="og:title" content="TinyASR Studio for macOS" />
+  <meta property="og:description" content="100% local speech-to-text studio &amp; menu bar dictation for macOS. ~2.7 MB DMG, ~46 MB RAM per model, 75 languages, up to ~120x faster than real time on Apple Silicon." />
+  <meta property="og:image" content="https://mayurpise.github.io/TinyASRStudio/assets/app-icon.png" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="TinyASR Studio for macOS" />
+  <meta name="twitter:description" content="100% offline speech-to-text studio &amp; floating Liquid Glass dictation for macOS, powered by Telegram's TinyASR." />
+  <meta name="twitter:image" content="https://mayurpise.github.io/TinyASRStudio/assets/app-icon.png" />
+
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="TinyASR Studio Home">
+        <img src="assets/app-icon.png" width="30" height="30" alt="" class="brand-icon" />
+        <span class="brand-name">TinyASR Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul role="list">
+          <li><a href="#studio">Studio</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#languages">Languages</a></li>
+          <li><a href="#install">Install</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-button theme-toggle" id="theme-toggle">
+          <span class="theme-option theme-option--to-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-option--to-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+
+        <a class="btn btn-quiet hide-xs" href="https://github.com/mayurpise/TinyASRStudio" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        <a class="btn btn-primary btn-compact" href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
+          Download
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <img src="assets/app-icon.png" width="96" height="96" alt="TinyASR Studio macOS app icon showing a glowing white waveform inside a sapphire blue rounded square" class="hero-icon" fetchpriority="high" />
+
+        <p class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Open Source · macOS 14+ · Built on Telegram’s TinyASR
+        </p>
+
+        <h1 id="main-heading" tabindex="-1" class="hero-title">
+          Speech to text, at the speed of thought.<br />
+          <span class="hero-accent">100% on your Mac.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A native SwiftUI + Rust speech recognition studio and global menu bar dictation app.
+          Zero cloud APIs, only <strong>~46 MB RAM</strong> per INT4 language pack, and up to
+          <strong>~120× faster than real time</strong> on Apple Silicon.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download for macOS
+          </a>
+          <a class="btn btn-secondary btn-lg" href="https://github.com/mayurpise/TinyASRStudio" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+            </svg>
+            View on GitHub
+          </a>
+        </div>
+
+        <p class="hero-meta">
+          Apple Silicon (<code>arm64</code>) · ~2.7 MB DMG · Free &amp; Open Source (GPL-3.0) ·
+          <a href="#install">Intel / Universal build instructions</a>
+        </p>
+
+        <!-- Floating Liquid Glass HUD Showcase -->
+        <div class="hud-showcase">
+          <div class="hud-capsule glass-surface" id="hud-demo">
+            <div class="hud-waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="hud-content">
+              <div class="hud-top-row">
+                <span class="hud-status">Listening</span>
+                <span class="chip" id="hud-lang">English</span>
+                <span class="hud-shortcut"><kbd>⌥</kbd> <kbd>Space</kbd></span>
+                <span class="hud-timer" id="hud-timer">00:04</span>
+              </div>
+              <p class="hud-preview" id="hud-preview">
+                <span class="hud-committed">Press Option Space in any macOS app to dictate locally —</span>
+                <span class="hud-tail"> auto-pastes and restores your clipboard…</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="hud-controls">
+            <button type="button" class="btn btn-quiet btn-xs" id="hud-toggle-btn">
+              Pause animation
+            </button>
+            <button type="button" class="btn btn-quiet btn-xs" id="hud-next-btn">
+              Switch sample
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Strip -->
+    <section class="section section-tight">
+      <div class="container">
+        <h2 class="visually-hidden">Performance and footprint highlights</h2>
+        <ul class="metrics-grid" role="list">
+          <li class="metric-card reveal">
+            <span class="metric-value">~120×</span>
+            <span class="metric-label">Faster than real time on Apple Silicon</span>
+          </li>
+          <li class="metric-card reveal">
+            <span class="metric-value">~46 MB</span>
+            <span class="metric-label">RAM per loaded INT4 language model</span>
+          </li>
+          <li class="metric-card reveal">
+            <span class="metric-value">75</span>
+            <span class="metric-label">Languages across 37 on-demand regional packs</span>
+          </li>
+          <li class="metric-card reveal">
+            <span class="metric-value">~2.7 MB</span>
+            <span class="metric-label">Native macOS DMG · zero cloud dependencies</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Interactive macOS Studio Window Preview -->
+    <section class="section" id="studio">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">Native macOS Workspace</p>
+          <h2 class="section-title">Everything from quick dictation to batch studio transcription.</h2>
+          <p class="section-subtitle">
+            Designed with Apple’s native <code>NavigationSplitView</code>, Liquid Glass floating toolbars on macOS 26,
+            and clean utility cards. Explore each workspace below.
+          </p>
+        </div>
+
+        <div class="studio-window reveal">
+          <div class="window-titlebar">
+            <div class="traffic-lights" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="window-title">TinyASR Studio</span>
+            <span class="window-badge">100% On-Device</span>
+          </div>
+
+          <div class="studio-shell">
+            <div class="studio-sidebar">
+              <div class="studio-tablist" role="tablist" aria-label="Studio workspaces">
+                <button type="button" role="tab" id="tab-live" class="studio-tab" aria-selected="true" tabindex="0">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                  </svg>
+                  <span>Live Studio</span>
+                </button>
+                <button type="button" role="tab" id="tab-files" class="studio-tab" aria-selected="false" tabindex="-1">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>File Transcriber</span>
+                </button>
+                <button type="button" role="tab" id="tab-history" class="studio-tab" aria-selected="false" tabindex="-1">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span>History</span>
+                </button>
+                <button type="button" role="tab" id="tab-models" class="studio-tab" aria-selected="false" tabindex="-1">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  </svg>
+                  <span>Models</span>
+                </button>
+              </div>
+
+              <div class="sidebar-footer">
+                <div class="sidebar-status">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <strong>100% On-Device</strong>
+                </div>
+                <p>Hotkey: ⌥ Space</p>
+                <p>TinyASR Rust Engine · 1 in RAM</p>
+              </div>
+            </div>
+
+            <div class="studio-panels">
+              <!-- Live Studio Panel -->
+              <div role="tabpanel" id="panel-live" aria-labelledby="tab-live" tabindex="0">
+                <div class="studio-panel-inner">
+                  <div class="panel-header">
+                    <div>
+                      <h3>Live Studio</h3>
+                      <p class="muted">Real-time streaming + second-pass refinement on stop</p>
+                    </div>
+                    <div class="panel-chips">
+                      <span class="chip chip-selected">English · 97.4%</span>
+                      <span class="chip">TinyPar On</span>
+                    </div>
+                  </div>
+
+                  <div class="live-grid">
+                    <div class="mock-card transcript-box">
+                      <p>
+                        We shipped the new native macOS build today using Telegram’s open-source
+                        TinyASR engine. Because every INT4 pack stays around forty-six megabytes in
+                        memory, dictation starts instantly without spinning up a heavy cloud pipeline.
+                      </p>
+                      <p>
+                        When you stop speaking, TinyASR Studio runs a full-context second pass and
+                        formats clean paragraphs automatically with TinyPar.
+                      </p>
+                      <div class="export-row">
+                        <span class="muted">Export:</span>
+                        <span class="chip">.txt</span>
+                        <span class="chip">.md</span>
+                        <span class="chip">.srt</span>
+                        <span class="chip">.vtt</span>
+                        <span class="chip">.json</span>
+                      </div>
+                    </div>
+
+                    <div class="mock-card lid-card">
+                      <h4>TinyLID Top-5 Confidence</h4>
+                      <ul class="lid-bars" role="list">
+                        <li>
+                          <div class="lid-row"><span>English</span><span>97.4%</span></div>
+                          <div class="lid-track"><div class="lid-fill" style="width: 97.4%"></div></div>
+                        </li>
+                        <li>
+                          <div class="lid-row"><span>German</span><span>1.2%</span></div>
+                          <div class="lid-track"><div class="lid-fill" style="width: 12%"></div></div>
+                        </li>
+                        <li>
+                          <div class="lid-row"><span>Dutch</span><span>0.6%</span></div>
+                          <div class="lid-track"><div class="lid-fill" style="width: 6%"></div></div>
+                        </li>
+                        <li>
+                          <div class="lid-row"><span>French</span><span>0.5%</span></div>
+                          <div class="lid-track"><div class="lid-fill" style="width: 5%"></div></div>
+                        </li>
+                        <li>
+                          <div class="lid-row"><span>Russian</span><span>0.3%</span></div>
+                          <div class="lid-track"><div class="lid-fill" style="width: 3%"></div></div>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- File Transcriber Panel -->
+              <div role="tabpanel" id="panel-files" aria-labelledby="tab-files" hidden="until-found">
+                <div class="studio-panel-inner">
+                  <div class="panel-header">
+                    <div>
+                      <h3>File Transcriber</h3>
+                      <p class="muted">Drag &amp; drop audio/video · clickable word-level timestamps</p>
+                    </div>
+                    <span class="chip chip-selected">118.4× Realtime</span>
+                  </div>
+
+                  <div class="file-queue-list">
+                    <div class="file-row file-row--active">
+                      <div>
+                        <strong>product-launch-interview.m4a</strong>
+                        <span class="muted">14:22 audio · Completed in 7.3s · en-ru-uk.tzf</span>
+                      </div>
+                      <span class="chip chip-selected">Done</span>
+                    </div>
+                    <div class="file-row">
+                      <div>
+                        <strong>telegram-voice-note.ogg</strong>
+                        <span class="muted">01:48 · Decoded via ffmpeg · Auto-detected ES</span>
+                      </div>
+                      <span class="chip">Done</span>
+                    </div>
+                    <div class="file-row">
+                      <div>
+                        <strong>keynote-recording.mov</strong>
+                        <span class="muted">26:10 video · Queued via AVAssetReader</span>
+                      </div>
+                      <span class="chip">Queued</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-card word-sync-card">
+                    <div class="player-bar">
+                      <span class="player-time" id="mock-playhead">00:12.40</span>
+                      <div class="player-track" aria-hidden="true">
+                        <div class="player-progress" id="mock-progress" style="width: 34%"></div>
+                      </div>
+                      <span class="muted">Click any word to jump</span>
+                    </div>
+                    <div class="word-tokens" id="word-tokens">
+                      <button type="button" class="word-chip" data-time="00:11.80" data-pct="12">Everything</button>
+                      <button type="button" class="word-chip" data-time="00:12.10" data-pct="22">runs</button>
+                      <button type="button" class="word-chip word-chip--active" data-time="00:12.40" data-pct="34">locally</button>
+                      <button type="button" class="word-chip" data-time="00:12.75" data-pct="46">with</button>
+                      <button type="button" class="word-chip" data-time="00:12.95" data-pct="56">accurate</button>
+                      <button type="button" class="word-chip" data-time="00:13.30" data-pct="68">word-level</button>
+                      <button type="button" class="word-chip" data-time="00:13.72" data-pct="82">timestamps</button>
+                      <button type="button" class="word-chip" data-time="00:14.10" data-pct="94">offline.</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- History Panel -->
+              <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden="until-found">
+                <div class="studio-panel-inner">
+                  <div class="panel-header">
+                    <div>
+                      <h3>History</h3>
+                      <p class="muted">Private on-disk transcript archive, searchable by text or source</p>
+                    </div>
+                    <div class="panel-chips">
+                      <span class="chip chip-selected">All</span>
+                      <span class="chip">Dictation</span>
+                      <span class="chip">Live</span>
+                      <span class="chip">Files</span>
+                    </div>
+                  </div>
+
+                  <div class="history-list">
+                    <article class="mock-card history-item">
+                      <div class="history-meta">
+                        <span class="chip">Menu Bar Dictation</span>
+                        <span class="muted">Today, 14:48 · English · 00:18</span>
+                      </div>
+                      <p>“Hey team, just pushed the updated release notes and verified the Apple Silicon DMG build.”</p>
+                    </article>
+                    <article class="mock-card history-item">
+                      <div class="history-meta">
+                        <span class="chip">File Transcriber</span>
+                        <span class="muted">Yesterday · Spanish · 01:48 · telegram-voice-note.ogg</span>
+                      </div>
+                      <p>“Perfecto, reviso el prototipo hoy por la tarde y te envío comentarios antes de las seis.”</p>
+                    </article>
+                    <article class="mock-card history-item">
+                      <div class="history-meta">
+                        <span class="chip">Live Studio</span>
+                        <span class="muted">Dec 27 · English · 06:12 · TinyPar formatted</span>
+                      </div>
+                      <p>“Architecture notes for v1.0: keep libtinyasr linked statically so there are zero runtime dependencies.”</p>
+                    </article>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Models Panel -->
+              <div role="tabpanel" id="panel-models" aria-labelledby="tab-models" hidden="until-found">
+                <div class="studio-panel-inner">
+                  <div class="panel-header">
+                    <div>
+                      <h3>Models Manager</h3>
+                      <p class="muted">On-demand downloads from Hugging Face with GitHub raw fallback &amp; streaming zlib</p>
+                    </div>
+                    <span class="chip chip-selected">Core Ready</span>
+                  </div>
+
+                  <div class="models-preview-grid">
+                    <div class="mock-card">
+                      <h4>Core Assets</h4>
+                      <ul class="mini-list" role="list">
+                        <li><span>Silero VAD <small class="muted">1.94 MB</small></span><span class="chip chip-selected">Installed</span></li>
+                        <li><span>TinyLID (78 langs) <small class="muted">3.88 MB</small></span><span class="chip chip-selected">Installed</span></li>
+                        <li><span>TinyPar Paragrapher <small class="muted">0.71 MB</small></span><span class="chip chip-selected">Installed</span></li>
+                      </ul>
+                    </div>
+                    <div class="mock-card">
+                      <h4>Regional INT4 Packs (37 total)</h4>
+                      <ul class="mini-list" role="list">
+                        <li><span>English, Russian, Ukrainian <small class="muted">33.4 MB</small></span><span class="chip chip-selected">Installed</span></li>
+                        <li><span>Spanish, Italian, Portuguese <small class="muted">32.2 MB</small></span><span class="chip">Download</span></li>
+                        <li><span>Hindi, Marathi, Urdu <small class="muted">31.8 MB</small></span><span class="chip">Download</span></li>
+                        <li><span>Japanese (Std, Hira, Kana) <small class="muted">37.0 MB</small></span><span class="chip">Download</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">Built for Everyday Mac Workflows</p>
+          <h2 class="section-title">Fast enough to replace typing. Private enough for anything.</h2>
+        </div>
+
+        <ul class="bento-grid" role="list">
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+              </svg>
+            </div>
+            <h3>Global Menu Bar Dictation</h3>
+            <p>
+              Trigger push-to-talk or toggle dictation from any app with <code>⌥ Space</code>
+              (or customizable presets &amp; Right-Option hold). Finished text pastes straight into
+              your cursor and restores your clipboard.
+            </p>
+          </li>
+
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <h3>Native SwiftUI + Rust Engine</h3>
+            <p>
+              <code>libtinyasr</code> is compiled statically into the macOS bundle through a clean
+              C bridge (<code>CTinyASR</code>) — zero Python environments, zero Electron overhead,
+              and instant startup.
+            </p>
+          </li>
+
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3>100% Offline &amp; Private</h3>
+            <p>
+              No accounts, no API keys, no telemetry. Your microphone audio, files, and transcript
+              history stay strictly on your MacBook. Works on flights and air-gapped machines.
+            </p>
+          </li>
+
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <h3>Smart Context &amp; Auto-Language</h3>
+            <p>
+              Boost accuracy with custom vocabulary and active-app context biasing. TinyLID identifies
+              78 languages automatically and flags missing regional packs with one-click install.
+            </p>
+          </li>
+
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+            </div>
+            <h3>Audio, Video &amp; Telegram Voice Notes</h3>
+            <p>
+              Batch transcribe <code>m4a</code>, <code>mp3</code>, <code>wav</code>, <code>mp4</code>,
+              and <code>mov</code> natively via <code>AVAssetReader</code>, with automatic
+              <code>ffmpeg</code> fallback for <code>.ogg</code>, <code>.opus</code>, <code>.webm</code>, and <code>.mkv</code>.
+            </p>
+          </li>
+
+          <li class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Multi-Format Export</h3>
+            <p>
+              Turn any live session or media file into Plain Text (<code>.txt</code>), Markdown
+              (<code>.md</code>), SubRip (<code>.srt</code>), WebVTT (<code>.vtt</code>), or structured
+              <code>.json</code> complete with word timestamps.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Language Explorer -->
+    <section class="section" id="languages">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">37 Regional INT4 Packs</p>
+          <h2 class="section-title">75 languages &amp; script variants, ~30–38 MB each.</h2>
+          <p class="section-subtitle">
+            Download only what you speak. Search any language below to see its TinyASR pack and size.
+          </p>
+        </div>
+
+        <div class="lang-toolbar">
+          <div class="search-wrap">
+            <label for="pack-search" class="visually-hidden">Search languages or pack files</label>
+            <svg aria-hidden="true" class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="pack-search" type="search" placeholder="Search language (e.g. English, Hindi, Japanese, Arabic)…" autocomplete="off" />
+          </div>
+          <p class="lang-count muted" id="pack-count">Showing 37 of 37 packs</p>
+        </div>
+
+        <div class="region-filters" id="region-filters" role="group" aria-label="Filter language packs by region"></div>
+
+        <ul class="pack-grid" id="pack-grid" role="list"></ul>
+
+        <noscript>
+          <p class="muted">
+            TinyASR Studio supports all 37 official TelegramMessenger/TinyASR regional packs (75 languages &amp; script variants)
+            including English, Spanish, French, German, Russian, Ukrainian, Hindi, Marathi, Urdu, Arabic (12 dialects),
+            Chinese, Japanese, Korean, Vietnamese, Thai, Turkish, Polish, Italian, Portuguese, and more.
+          </p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- Download & Install -->
+    <section class="section section-alt" id="install">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">Get Started in Under a Minute</p>
+          <h2 class="section-title">Download the macOS app or build from source.</h2>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card install-card--primary reveal">
+            <div class="install-badge">Recommended · Apple Silicon</div>
+            <h3>Direct macOS DMG Download</h3>
+            <p class="muted">
+              Native <code>arm64</code> release bundle (~2.7 MB). Requires macOS 14.0 Sonoma or later.
+            </p>
+            <ol class="install-steps">
+              <li>Download <strong>TinyASR-Studio.dmg</strong> and drag <strong>TinyASR Studio.app</strong> into Applications.</li>
+              <li>Clear the macOS Gatekeeper quarantine flag (unsigned open-source build):</li>
+            </ol>
+
+            <div class="code-box">
+              <pre><code id="cmd-gatekeeper">xattr -cr "/Applications/TinyASR Studio.app"</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="cmd-gatekeeper" aria-label="Copy Gatekeeper command">
+                Copy
+              </button>
+            </div>
+
+            <ol class="install-steps" start="3">
+              <li>Launch the app — onboarding downloads the starter pack (~33 MB) and core assets automatically.</li>
+            </ol>
+
+            <div class="install-actions">
+              <a class="btn btn-primary" href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
+                Download TinyASR-Studio.dmg
+              </a>
+              <a class="btn btn-quiet" href="https://github.com/mayurpise/TinyASRStudio/releases" target="_blank" rel="noopener noreferrer">
+                All Releases
+              </a>
+            </div>
+          </article>
+
+          <article class="install-card reveal">
+            <div class="install-badge">Universal &amp; Intel Macs</div>
+            <h3>Build Locally in One Command</h3>
+            <p class="muted">
+              Requires Xcode Command Line Tools (Xcode 26+ for Liquid Glass) and Rust (<code>cargo</code>).
+              Uses a sparse clone so it skips the 1.36 GB models folder.
+            </p>
+
+            <div class="code-box">
+              <pre><code id="cmd-build">git clone https://github.com/mayurpise/TinyASRStudio.git
+cd TinyASRStudio
+./scripts/build-app.sh --universal --dmg</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="cmd-build" aria-label="Copy build command">
+                Copy
+              </button>
+            </div>
+
+            <h4>Optional: Telegram Voice Notes (<code>.ogg</code> / <code>.opus</code>)</h4>
+            <p class="muted">
+              Install <code>ffmpeg</code> and TinyASR Studio detects it automatically for Ogg, Opus, WebM, and MKV files:
+            </p>
+            <div class="code-box">
+              <pre><code id="cmd-ffmpeg">brew install ffmpeg</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="cmd-ffmpeg" aria-label="Copy Homebrew ffmpeg command">
+                Copy
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Shortcuts & Permissions Table -->
+        <div class="specs-table-wrap reveal">
+          <table class="specs-table">
+            <caption>Keyboard Shortcuts &amp; macOS Permissions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Default / Status</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Global Dictation</th>
+                <td><kbd>⌥</kbd> <kbd>Space</kbd></td>
+                <td>Toggle or Push-to-Talk from any macOS app (customizable in Settings → General, plus Right-Option hold).</td>
+              </tr>
+              <tr>
+                <th scope="row">Open Audio / Video</th>
+                <td><kbd>⌘</kbd> <kbd>O</kbd></td>
+                <td>Add local audio or video files directly into the File Transcriber queue.</td>
+              </tr>
+              <tr>
+                <th scope="row">Microphone Permission</th>
+                <td>Required</td>
+                <td>Used strictly on-device for dictation and Live Studio; audio never leaves your MacBook.</td>
+              </tr>
+              <tr>
+                <th scope="row">Accessibility Permission</th>
+                <td>Optional</td>
+                <td>Enables automatic <kbd>⌘V</kbd> pasting into the active app. Without it, transcripts copy to your clipboard.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Source Attribution Callout -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="credit-banner reveal">
+          <div>
+            <p class="section-eyebrow">Open Source &amp; Community Powered</p>
+            <h2>Built on Telegram’s open-source TinyASR model.</h2>
+            <p class="muted">
+              Huge credit to Telegram and <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">dkaraush/tinyasr</a>
+              for giving the world such a fast, compact open-source speech engine. TinyASR Studio is an independent native macOS app
+              built on top of <a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener noreferrer">TelegramMessenger/TinyASR</a>
+              (GPL-3.0-or-later), with voice activity detection by <a href="https://github.com/snakers4/silero-vad" target="_blank" rel="noopener noreferrer">Silero VAD</a> (MIT).
+            </p>
+          </div>
+          <div class="credit-actions">
+            <a class="btn btn-primary" href="https://github.com/mayurpise/TinyASRStudio" target="_blank" rel="noopener noreferrer">
+              Star on GitHub
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/mayurpise/TinyASRStudio/issues" target="_blank" rel="noopener noreferrer">
+              Report an Issue
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/app-icon.png" width="24" height="24" alt="" />
+        <span><strong>TinyASR Studio</strong> · GPL-3.0-or-later</span>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links" role="list">
+          <li><a href="https://github.com/mayurpise/TinyASRStudio" target="_blank" rel="noopener noreferrer">Source Code</a></li>
+          <li><a href="https://github.com/mayurpise/TinyASRStudio/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+          <li><a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener noreferrer">TinyASR Models</a></li>
+          <li><a href="https://github.com/mayurpise/TinyASRStudio/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="visually-hidden" aria-live="polite" id="live-status"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
