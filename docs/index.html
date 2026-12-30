@@ -14,12 +14,12 @@
   </script>
 
   <title>TinyASR Studio — 100% Local Speech-to-Text &amp; Dictation for macOS</title>
-  <meta name="description" content="Fast, 100% offline speech recognition studio and global menu bar dictation for macOS. Powered by Telegram's TinyASR — ~46 MB RAM per INT4 model, up to ~120x faster than real time on Apple Silicon." />
+  <meta name="description" content="Fast, 100% offline speech recognition studio and global menu bar dictation for macOS. Powered by Telegram's TinyASR — ~120 MB RAM per INT4 model, up to ~120x faster than real time on Apple Silicon." />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mayurpise.github.io/TinyASRStudio/" />
   <meta property="og:title" content="TinyASR Studio for macOS" />
-  <meta property="og:description" content="100% local speech-to-text studio &amp; menu bar dictation for macOS. ~2.7 MB DMG, ~46 MB RAM per model, 75 languages, up to ~120x faster than real time on Apple Silicon." />
+  <meta property="og:description" content="100% local speech-to-text studio &amp; menu bar dictation for macOS. ~2.7 MB DMG, ~120 MB RAM per model, 75 languages, up to ~120x faster than real time on Apple Silicon." />
   <meta property="og:image" content="https://mayurpise.github.io/TinyASRStudio/assets/app-icon.png" />
 
   <meta name="twitter:card" content="summary" />
@@ -96,7 +96,7 @@
 
         <p class="hero-subtitle">
           A native SwiftUI + Rust speech recognition studio and global menu bar dictation app.
-          Zero cloud APIs, only <strong>~46 MB RAM</strong> per INT4 language pack, and up to
+          Zero cloud APIs, only <strong>~120 MB RAM</strong> per INT4 language pack, and up to
           <strong>~120× faster than real time</strong> on Apple Silicon.
         </p>
 
@@ -166,7 +166,7 @@
             <span class="metric-label">Faster than real time on Apple Silicon</span>
           </li>
           <li class="metric-card reveal">
-            <span class="metric-value">~46 MB</span>
+            <span class="metric-value">~120 MB</span>
             <span class="metric-label">RAM per loaded INT4 language model</span>
           </li>
           <li class="metric-card reveal">
@@ -268,7 +268,7 @@
                     <div class="mock-card transcript-box">
                       <p>
                         We shipped the new native macOS build today using Telegram’s open-source
-                        TinyASR engine. Because every INT4 pack stays around forty-six megabytes in
+                        TinyASR engine. Because every INT4 pack stays around a hundred and twenty megabytes in
                         memory, dictation starts instantly without spinning up a heavy cloud pipeline.
                       </p>
                       <p>
@@ -572,7 +572,7 @@
             </svg>
             <input id="pack-search" type="search" placeholder="Search language (e.g. English, Hindi, Japanese, Arabic)…" autocomplete="off" />
           </div>
-          <p class="lang-count muted" id="pack-count">Showing 37 of 37 packs</p>
+          <p class="lang-count muted" id="pack-count" role="status">Showing 37 of 37 packs</p>
         </div>
 
         <div class="region-filters" id="region-filters" role="group" aria-label="Filter language packs by region"></div>
@@ -634,7 +634,7 @@
             <div class="install-badge">Universal &amp; Intel Macs</div>
             <h3>Build Locally in One Command</h3>
             <p class="muted">
-              Requires Xcode Command Line Tools (Xcode 26+ for Liquid Glass) and Rust (<code>cargo</code>).
+              Requires the full Xcode app (26+ for Liquid Glass) and Rust installed with <code>rustup</code>.
               Uses a sparse clone so it skips the 1.36 GB models folder.
             </p>
 

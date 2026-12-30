@@ -31,8 +31,6 @@
 
   --hover-light: rgb(0 0 0 / 0.045);
   --hover-dark: rgb(255 255 255 / 0.08);
-  --critical-light: #d70015;
-  --critical-dark: #ff6961;
 
   --glow-light: rgb(0 113 227 / 0.16);
   --glow-dark: rgb(41 151 255 / 0.2);
@@ -49,7 +47,6 @@
   --glass: var(--glass-light);
   --glass-border: var(--glass-border-light);
   --hover: var(--hover-light);
-  --critical: var(--critical-light);
   --glow: var(--glow-light);
 
   @media (prefers-color-scheme: dark) {
@@ -64,7 +61,6 @@
     --glass: var(--glass-dark);
     --glass-border: var(--glass-border-dark);
     --hover: var(--hover-dark);
-    --critical: var(--critical-dark);
     --glow: var(--glow-dark);
   }
 
@@ -80,7 +76,6 @@
     --glass: light-dark(var(--glass-light), var(--glass-dark));
     --glass-border: light-dark(var(--glass-border-light), var(--glass-border-dark));
     --hover: light-dark(var(--hover-light), var(--hover-dark));
-    --critical: light-dark(var(--critical-light), var(--critical-dark));
     --glow: light-dark(var(--glow-light), var(--glow-dark));
   }
 
@@ -98,6 +93,8 @@
   color-scheme: light dark;
   accent-color: var(--primary);
   scroll-behavior: smooth;
+  /* Keeps anchor targets clear of the sticky header. */
+  scroll-padding-top: 64px;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -106,6 +103,13 @@
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
+}
+
+/* Without light-dark() the colors follow the system setting only, so the toggle would do nothing. */
+@supports not (color: light-dark(white, black)) {
+  #theme-toggle {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -524,7 +528,7 @@ kbd {
 }
 
 .hero-accent {
-  background: linear-gradient(125deg, var(--primary) 0%, #38bdf8 100%);
+  background: linear-gradient(125deg, var(--primary) 0%, #0284c7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -891,6 +895,11 @@ kbd {
 
 .studio-panels > [role="tabpanel"] {
   grid-area: 1 / 1;
+}
+
+/* hidden="until-found" panels keep their box and would cover the visible panel. */
+.studio-panels > [hidden] {
+  pointer-events: none;
 }
 
 .studio-panel-inner {
@@ -1382,6 +1391,7 @@ kbd {
   margin: 0;
   overflow-x: auto;
   flex: 1;
+  min-width: 0;
 }
 
 .copy-btn {
@@ -1571,7 +1581,7 @@ kbd {
   }
 
   .studio-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .studio-sidebar {
@@ -1606,7 +1616,7 @@ kbd {
   .live-grid,
   .models-preview-grid,
   .install-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1622,7 +1632,7 @@ kbd {
   .bento-grid,
   .pack-grid,
   .metrics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hud-capsule {

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Fast, 100% local speech-to-text studio &amp; menu bar dictation for macOS.</strong><br />
-  Powered by <a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a> — zero cloud APIs, ~46 MB RAM per model, up to ~120× faster than real time on Apple Silicon.
+  Powered by <a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a> — zero cloud APIs, ~120 MB RAM per model, up to ~120× faster than real time on Apple Silicon.
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 | | |
 | :--- | :--- |
 | **100% Offline & Private** | All speech recognition runs locally on your Mac. No cloud APIs, no subscriptions, no accounts, and audio never leaves your device. |
-| **Tiny Footprint** | ~2.7 MB app installer and only **~46 MB RAM** per loaded INT4 language model — a fraction of typical multi-gigabyte ASR models. |
+| **Tiny Footprint** | ~2.7 MB app installer and only **~120 MB RAM** per loaded INT4 language model — a fraction of typical multi-gigabyte ASR models. |
 | **Blazing Fast** | Native Rust inference (`libtinyasr`) bridged directly into SwiftUI + AppKit, reaching up to **~120× faster than real time** on Apple Silicon. |
 | **75 Languages & Script Variants** | Download only the regional packs you need from **37 INT4 packs**, with automatic 78-language detection (**TinyLID**) and paragraph formatting (**TinyPar**). |
 | **Native macOS Design** | Built with SwiftUI + AppKit featuring **Liquid Glass** on macOS 26 (and translucent frosted material on macOS 14–15). |
@@ -66,6 +66,8 @@
 > xattr -cr "/Applications/TinyASR Studio.app"
 > ```
 > Then open **TinyASR Studio** normally (or allow it under **System Settings → Privacy & Security → Open Anyway**).
+>
+> **After an update**, auto-paste can stop working because macOS treats each ad-hoc signed build as a new app. Remove **TinyASR Studio** under **System Settings → Privacy & Security → Accessibility**, then add it again.
 
 ---
 
@@ -124,8 +126,8 @@ brew install ffmpeg
 
 ### Prerequisites
 - macOS 14.0+ (Apple Silicon recommended; Intel supported)
-- Xcode Command Line Tools (`xcode-select --install`) — Xcode 26+ recommended to compile with Liquid Glass APIs
-- Rust toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
+- Xcode, the full app: the Command Line Tools alone lack XCTest, which the build's unit tests need. Xcode 26+ is recommended to compile with Liquid Glass APIs
+- Rust toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`); `--universal` needs `rustup` to add the Intel target
 
 ### One-Command Build
 

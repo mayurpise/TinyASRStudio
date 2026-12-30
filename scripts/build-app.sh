@@ -38,7 +38,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 command -v cargo >/dev/null 2>&1 || { echo "Error: cargo (Rust) is required." >&2; exit 1; }
-command -v swift >/dev/null 2>&1 || { echo "Error: swift (Xcode Command Line Tools) is required." >&2; exit 1; }
+command -v swift >/dev/null 2>&1 || { echo "Error: swift (Xcode) is required." >&2; exit 1; }
 
 echo "==> Step 1/5: Building TinyASR native library..."
 if [[ "$UNIVERSAL" -eq 1 ]]; then

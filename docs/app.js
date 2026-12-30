@@ -37,9 +37,10 @@
 
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      const currentRendered = getStoredScheme() ?? getSystemScheme();
-      const target = currentRendered === "dark" ? "light" : "dark";
       const system = getSystemScheme();
+      const forced = colorMeta?.content;
+      const currentRendered = forced === "light" || forced === "dark" ? forced : system;
+      const target = currentRendered === "dark" ? "light" : "dark";
 
       if (target === system) {
         try {
@@ -78,7 +79,7 @@
       code: "es",
       time: "00:07",
       committed: "Todo funciona sin conexión en tu MacBook con solo",
-      tail: " cuarenta y seis megabytes de memoria…",
+      tail: " ciento veinte megabytes de memoria…",
     },
     {
       lang: "Hindi",
@@ -378,6 +379,7 @@
      6. Copy-to-Clipboard Buttons
      ------------------------------------------------------------------------ */
   document.querySelectorAll(".copy-btn").forEach((button) => {
+    const original = button.textContent;
     button.addEventListener("click", async () => {
       const targetId = button.getAttribute("data-copy-target");
       const target = targetId ? document.getElementById(targetId) : null;
@@ -385,15 +387,15 @@
       const text = target.textContent.trim();
       try {
         await navigator.clipboard.writeText(text);
-        const original = button.textContent;
         button.textContent = "Copied";
         announce("Command copied to clipboard");
-        setTimeout(() => {
-          button.textContent = original;
-        }, 1800);
       } catch {
+        button.textContent = "Copy failed";
         announce("Could not copy automatically — please select and copy the command");
       }
+      setTimeout(() => {
+        button.textContent = original;
+      }, 1800);
     });
   });
 })();
