@@ -70,6 +70,7 @@ cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/TinyASRStudio"
 chmod +x "$APP_BUNDLE/Contents/MacOS/TinyASRStudio"
 cp "$ROOT_DIR/Resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 cp "$ROOT_DIR/LICENSE" "$APP_BUNDLE/Contents/Resources/LICENSE"
+cp "$ROOT_DIR/THIRD_PARTY_NOTICES.md" "$APP_BUNDLE/Contents/Resources/THIRD_PARTY_NOTICES.md"
 
 ICON_SRC="$ROOT_DIR/Resources/AppIcon-1024.png"
 if [[ -f "$ICON_SRC" ]] && command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then

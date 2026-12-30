@@ -20,7 +20,7 @@
     <img src="https://img.shields.io/github/v/release/mayurpise/TinyASRStudio?style=for-the-badge&label=Release" alt="Latest Release" />
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License: GPL-3.0-or-later" />
+    <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License: Apache-2.0" />
   </a>
 </p>
 
@@ -140,7 +140,7 @@ cd TinyASRStudio
 ./scripts/build-app.sh --universal --dmg
 ```
 
-> `scripts/build-tinyasr.sh` uses a sparse git clone of `dkaraush/tinyasr` (pinned to commit `39021c5372df3d311c9968583c60331e03ab097b`) so it skips the 1.36 GB `models/` directory and only compiles `libtinyasr.a`. You can also build a `.dmg` in GitHub Actions via [`.github/workflows/build-macos.yml`](.github/workflows/build-macos.yml).
+> `scripts/build-tinyasr.sh` uses a sparse git clone of `dkaraush/tinyasr` (pinned to commit `ded454fb883c967cbb970a866170ada4b7f85fc9`) so it skips the 1.36 GB `models/` directory and only compiles `libtinyasr.a`. You can also build a `.dmg` in GitHub Actions via [`.github/workflows/build-macos.yml`](.github/workflows/build-macos.yml).
 
 <details>
 <summary><strong>Project Architecture</strong></summary>
@@ -178,6 +178,7 @@ Contributions, bug reports, and feature ideas are very welcome! Feel free to [op
 
 ## License & Attribution
 
-- **TinyASR Studio** is licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)** — see [LICENSE](LICENSE).
-- Powered by [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) (GPL-3.0-or-later), trained primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).
+- **TinyASR Studio** is licensed under the **Apache License 2.0** — see [LICENSE](LICENSE). Release v1.0.0 was published under GPL-3.0-or-later and remains under that license.
+- Powered by [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) (Apache-2.0), trained primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).
 - Voice activity detection uses [Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
+- Full third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

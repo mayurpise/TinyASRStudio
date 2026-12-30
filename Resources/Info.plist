@@ -29,7 +29,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 TinyASR Studio contributors. Licensed under GPL-3.0-or-later.</string>
+    <string>Copyright © 2026 TinyASR Studio contributors. Licensed under Apache-2.0.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>TinyASR Studio uses your microphone to transcribe speech locally on your MacBook. Audio never leaves your device.</string>
     <key>NSSupportsAutomaticTermination</key>

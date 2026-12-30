@@ -179,7 +179,7 @@ private struct AboutSettingsTab: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
 
-            Text("Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). Silero VAD is MIT licensed. Models trained primarily on YODAS v3 (CC BY 3.0).")
+            Text("TinyASR Studio and TinyASR are licensed under the Apache License 2.0. Silero VAD is MIT licensed. Models trained primarily on YODAS v3 (CC BY 3.0).")
                 .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

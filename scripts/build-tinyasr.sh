@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TINYASR_REPO="https://github.com/dkaraush/tinyasr.git"
-TINYASR_COMMIT="39021c5372df3d311c9968583c60331e03ab097b"
+TINYASR_COMMIT="ded454fb883c967cbb970a866170ada4b7f85fc9"
 SRC_DIR="$ROOT_DIR/native/tinyasr"
 LIB_DIR="$ROOT_DIR/native/lib"
 HEADER_DIR="$ROOT_DIR/Sources/CTinyASR/include"
