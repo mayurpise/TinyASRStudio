@@ -184,6 +184,8 @@ Contributions, bug reports, and feature ideas are very welcome! Feel free to [op
 
 ## License & Attribution
 
+**TinyASR Studio is an independent project, not affiliated with or endorsed by Telegram.**
+
 - **TinyASR Studio** is licensed under the **Apache License 2.0** — see [LICENSE](LICENSE). Release v1.0.0 was published under GPL-3.0-or-later and remains under that license.
 - Powered by [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) (Apache-2.0), trained primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).
 - Voice activity detection uses [Silero VAD](https://github.com/snakers4/silero-vad) (MIT).
