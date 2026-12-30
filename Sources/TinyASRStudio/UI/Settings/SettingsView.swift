@@ -169,7 +169,7 @@ private struct AboutSettingsTab: View {
 
             Text("TinyASR Studio")
                 .font(Theme.tagline)
-            Text("Version 1.0.0 · TinyASR C API v\(TinyASREngine.libraryVersion)")
+            Text("Version 1.0.1 · TinyASR C API v\(TinyASREngine.libraryVersion)")
                 .font(Theme.finePrint)
                 .foregroundStyle(.secondary)
 
