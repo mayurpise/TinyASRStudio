@@ -1,24 +1,146 @@
-# TinyASR Studio for macOS
+<p align="center">
+  <img src="Resources/AppIcon-1024.png" width="112" height="112" alt="TinyASR Studio App Icon" />
+</p>
 
-A native macOS 14+ **SwiftUI + AppKit** speech recognition studio and global menu bar dictation app powered by [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) (`dkaraush/tinyasr`, commit `39021c5372df3d311c9968583c60331e03ab097b`).
+<h1 align="center">TinyASR Studio</h1>
 
-Everything runs **100% locally on your MacBook** with zero cloud APIs, zero runtime dependencies, and ~46 MB RAM per loaded INT4 model — reaching up to **~120× faster than real time** on Apple Silicon.
+<p align="center">
+  <strong>Fast, 100% local speech-to-text studio &amp; menu bar dictation for macOS.</strong><br />
+  Powered by <a href="https://huggingface.co/TelegramMessenger/TinyASR">TelegramMessenger/TinyASR</a> — zero cloud APIs, ~46 MB RAM per model, up to ~120× faster than real time on Apple Silicon.
+</p>
+
+<p align="center">
+  <a href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
+    <img src="https://img.shields.io/badge/Download-macOS%20DMG-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" />
+  </a>
+  <a href="https://github.com/mayurpise/TinyASRStudio/releases/latest">
+    <img src="https://img.shields.io/github/v/release/mayurpise/TinyASRStudio?style=for-the-badge&label=Release" alt="Latest Release" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License: GPL-3.0-or-later" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14.0%2B-black?logo=apple" alt="macOS 14.0+" />
+  <img src="https://img.shields.io/badge/Built%20with-SwiftUI%20%2B%20Rust-orange" alt="Built with SwiftUI + Rust" />
+  <img src="https://img.shields.io/badge/Languages-75%20%2F%2037%20Packs-brightgreen" alt="75 Languages across 37 Packs" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-success" alt="100% Offline" />
+</p>
+
+---
+
+## Why TinyASR Studio?
+
+| | |
+| :--- | :--- |
+| **100% Offline & Private** | All speech recognition runs locally on your Mac. No cloud APIs, no subscriptions, no accounts, and audio never leaves your device. |
+| **Tiny Footprint** | ~2.7 MB app installer and only **~46 MB RAM** per loaded INT4 language model — a fraction of typical multi-gigabyte ASR models. |
+| **Blazing Fast** | Native Rust inference (`libtinyasr`) bridged directly into SwiftUI + AppKit, reaching up to **~120× faster than real time** on Apple Silicon. |
+| **75 Languages & Script Variants** | Download only the regional packs you need from **37 INT4 packs**, with automatic 78-language detection (**TinyLID**) and paragraph formatting (**TinyPar**). |
+| **Native macOS Design** | Built with SwiftUI + AppKit featuring **Liquid Glass** on macOS 26 (and translucent frosted material on macOS 14–15). |
+
+---
+
+## Download & Install
+
+| Platform | Package | Direct Download |
+| :--- | :--- | :--- |
+| **macOS 14+ (Apple Silicon — `arm64`)** | DMG Installer (~2.7 MB) | [**Download TinyASR-Studio.dmg**](https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg) |
+| **All Versions & Release Notes** | GitHub Releases | [**View Releases**](https://github.com/mayurpise/TinyASRStudio/releases) |
+
+> **Using an Intel Mac (`x86_64`)?** You can build a Universal or Intel binary locally in one command — see [Build from Source](#build-from-source) below.
+
+### Installation Steps
+
+1. Download [**TinyASR-Studio.dmg**](https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg) and open it.
+2. Drag **TinyASR Studio.app** into your **Applications** folder.
+3. Launch **TinyASR Studio** — the guided onboarding downloads the starter language pack (`en-ru-uk`, ~33 MB) and core assets (`Silero VAD`, `TinyLID`, `TinyPar`) directly from Hugging Face (with automatic GitHub fallback).
+
+> **Note on macOS Gatekeeper (Unsigned Open-Source Build):**
+> Because this open-source build is ad-hoc signed and not notarized with a paid Apple Developer certificate, macOS may show a warning on first launch (*"Apple could not verify..."* or *"App is damaged"*). To clear the quarantine flag, run:
+> ```bash
+> xattr -cr "/Applications/TinyASR Studio.app"
+> ```
+> Then open **TinyASR Studio** normally (or allow it under **System Settings → Privacy & Security → Open Anyway**).
+
+---
 
 ## Features
 
-- **Menu Bar Push-to-Talk & Toggle Dictation**
-  - Global hotkey anywhere on macOS (default `⌥ Space`; presets include `⌃ Space`, `⌥ D`, `⌘⇧ D`, `⌥⇧ Space`, plus optional Right-Option hold PTT).
-  - Floating non-activating Liquid Glass HUD (frosted material before macOS 26) with live audio waveform, streaming text preview, and language pill.
-  - Auto-pastes finished text into the active app via Accessibility (`⌘V`) and safely restores your previous clipboard contents.
-  - Optional context biasing using the active app name and your custom vocabulary.
-- **Full Studio Window**
-  - **Live Studio**: Real-time streaming transcription with full-context second-pass refinement on stop, live **TinyLID** top-5 confidence breakdown, automatic paragraphs via **TinyPar**, and instant copy/export.
-  - **File Transcriber**: Drag-and-drop audio/video batch queue (`AVAssetReader` + automatic `ffmpeg` fallback for Ogg/Opus/WebM/MKV), embedded `AVPlayer` with **clickable word-level timestamps**, realtime multiplier readout, and missing-pack auto-detection.
-  - **History**: Searchable, source-filtered transcript archive persisted privately on disk.
-  - **Models Manager**: On-demand Hugging Face downloads (with GitHub raw fallback and streaming zlib decompression) for all **37 regional INT4 packs (75 languages & script variants)** plus core assets (`silero_vad.onnx`, `tinylid.bin`, `tinypar.tpar`).
-- **Multi-Format Export**: Plain Text (`.txt`), Markdown (`.md`), SubRip (`.srt`), WebVTT (`.vtt`), and structured JSON (`.json`).
+### Menu Bar Dictation (Push-to-Talk & Toggle)
+- **Global Hotkey Anywhere on macOS**: Press `⌥ Space` (default) in any app to dictate. Includes presets (`⌃ Space`, `⌥ D`, `⌘⇧ D`, `⌥⇧ Space`) and optional **Right-Option hold** push-to-talk.
+- **Floating Liquid Glass HUD**: Non-activating overlay with a live audio waveform, streaming text preview, and detected language indicator.
+- **Seamless Auto-Paste**: Automatically pastes finished text into your focused app via Accessibility (`⌘V`) and safely restores your previous clipboard contents.
+- **Smart Context Biasing**: Optionally bias recognition using the active app name and your custom vocabulary.
 
-## Architecture
+### Full Studio Window
+- **Live Studio**: Real-time streaming transcription with full-context second-pass refinement when you stop, live **TinyLID** top-5 language confidence breakdown, automatic paragraphs via **TinyPar**, and one-click copy/export.
+- **File Transcriber**: Drag-and-drop audio/video batch queue (`AVAssetReader` + automatic `ffmpeg` fallback for `.ogg`, `.opus`, `.webm`, `.mkv`), embedded `AVPlayer` with **clickable word-level timestamps**, realtime speed multiplier readout, and missing-pack auto-detection.
+- **History**: Searchable, source-filtered transcript archive stored privately on disk.
+- **Models Manager**: On-demand Hugging Face downloads (with GitHub raw fallback and streaming zlib decompression) for all **37 regional INT4 packs (75 languages & script variants)** plus core assets (`silero_vad.onnx`, `tinylid.bin`, `tinypar.tpar`).
+
+### Multi-Format Export
+Export any live or file transcript directly to:
+- Plain Text (`.txt`)
+- Markdown (`.md`)
+- SubRip Subtitles (`.srt`)
+- WebVTT Subtitles (`.vtt`)
+- Structured JSON with timestamps (`.json`)
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `⌥ Space` | Toggle or Push-to-Talk dictation from any app *(customizable in **Settings → General**)* |
+| `⌘ O` | Open audio or video files in the File Transcriber |
+| `⌘ ,` | Open Settings |
+
+## Permissions
+
+| Permission | Requirement | Why It's Needed |
+| :--- | :--- | :--- |
+| **Microphone** | Required | Captures audio locally for Menu Bar dictation and Live Studio. |
+| **Accessibility** | Optional | Enables automatic `⌘V` pasting into the focused app. Without it, finished dictations are copied directly to your clipboard. |
+
+---
+
+## Optional: Telegram Voice Notes & Extra Formats (`.ogg` / `.opus` / `.webm` / `.mkv`)
+
+Standard macOS audio and video formats (`m4a`, `mp3`, `wav`, `aiff`, `mp4`, `mov`, etc.) work out of the box using native `AVAssetReader`. For Ogg/Opus/WebM/MKV containers, install `ffmpeg` and TinyASR Studio will detect it automatically:
+
+```bash
+brew install ffmpeg
+```
+
+---
+
+## Build from Source
+
+### Prerequisites
+- macOS 14.0+ (Apple Silicon recommended; Intel supported)
+- Xcode Command Line Tools (`xcode-select --install`) — Xcode 26+ recommended to compile with Liquid Glass APIs
+- Rust toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
+
+### One-Command Build
+
+```bash
+git clone https://github.com/mayurpise/TinyASRStudio.git
+cd TinyASRStudio
+
+# Build native Rust library, run Swift unit tests, bundle TinyASR Studio.app, and create DMG
+./scripts/build-app.sh --dmg
+
+# Or build a Universal Binary (Apple Silicon + Intel)
+./scripts/build-app.sh --universal --dmg
+```
+
+> `scripts/build-tinyasr.sh` uses a sparse git clone of `dkaraush/tinyasr` (pinned to commit `39021c5372df3d311c9968583c60331e03ab097b`) so it skips the 1.36 GB `models/` directory and only compiles `libtinyasr.a`. You can also build a `.dmg` in GitHub Actions via [`.github/workflows/build-macos.yml`](.github/workflows/build-macos.yml).
+
+<details>
+<summary><strong>Project Architecture</strong></summary>
 
 ```text
 TinyASRStudio/
@@ -43,41 +165,13 @@ TinyASRStudio/
 └── .github/workflows/             # macOS Apple Silicon DMG build CI
 ```
 
-## Build on macOS (1 Command)
+</details>
 
-Prerequisites on your MacBook:
-- macOS 14.0+ (Apple Silicon recommended; Intel supported)
-- Xcode Command Line Tools (`xcode-select --install`); version 26 or later to include Liquid Glass
-- Rust toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
+---
 
-```bash
-# Build native library, run tests, bundle TinyASR Studio.app, and create DMG
-./scripts/build-app.sh --dmg
+## Contributing
 
-# Or build a Universal Binary (arm64 + x86_64)
-./scripts/build-app.sh --universal --dmg
-```
-
-> `scripts/build-tinyasr.sh` uses a sparse git clone so it skips the 1.36 GB `models/` folder and only compiles the Rust `libtinyasr.a` library. You can also build a `.dmg` automatically in GitHub Actions via `.github/workflows/build-macos.yml`.
-
-## Optional: Telegram Voice Notes (`.ogg` / `.opus` / `.webm`)
-
-Standard macOS formats (`m4a`, `mp3`, `wav`, `aiff`, `mp4`, `mov`, etc.) use native `AVAssetReader`. For Ogg/Opus/WebM/MKV containers, install `ffmpeg` and TinyASR Studio will detect it automatically:
-
-```bash
-brew install ffmpeg
-```
-
-## Permissions
-
-- **Microphone** (required): Used locally for dictation and Live Studio.
-- **Accessibility** (optional): Enables automatic `⌘V` pasting into the focused app. Without Accessibility, finished dictations are copied directly to your clipboard.
-
-## Keyboard Shortcuts
-
-- `⌥ Space` (default, customizable in **Settings → General**): Toggle or Push-to-Talk dictation from any app.
-- `⌘ O`: Open audio or video files in the File Transcriber.
-- `⌘ ,`: Open Settings.
+Contributions, bug reports, and feature ideas are very welcome! Feel free to [open an issue](https://github.com/mayurpise/TinyASRStudio/issues) or submit a pull request.
 
 ## License & Attribution
 
