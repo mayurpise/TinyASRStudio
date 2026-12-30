@@ -115,4 +115,23 @@ final class TranscriptModelsTests: XCTestCase {
         XCTAssertEqual(decoded.id, record.id)
         XCTAssertEqual(decoded.words, record.words)
     }
+
+    func testCueIsSplitAtTheLengthLimit() {
+        // 17 words join to 84 characters, the most that fits two 42-character lines.
+        let words = (0..<20).map { TimedWord(text: "word", start: Double($0) * 0.25, end: Double($0) * 0.25 + 0.25) }
+
+        let cues = TranscriptExporter.buildSubtitleCues(words)
+
+        XCTAssertEqual(cues.map(\.start), [0, 4.25])
+        XCTAssertEqual(cues.map(\.end), [4.25, 5])
+    }
+
+    func testCueIsSplitAtTheDurationLimit() {
+        let words = (0..<16).map { TimedWord(text: "word", start: Double($0) * 0.5, end: Double($0) * 0.5 + 0.5) }
+
+        let cues = TranscriptExporter.buildSubtitleCues(words)
+
+        XCTAssertEqual(cues.map(\.start), [0, 6])
+        XCTAssertEqual(cues.map(\.end), [6, 8])
+    }
 }

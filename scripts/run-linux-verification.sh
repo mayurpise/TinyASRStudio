@@ -61,8 +61,9 @@ mkdir -p "$MODEL_DIR"
 for f in en-ru-uk.tzf.gz silero_vad.onnx.gz tinylid.bin.gz tinypar.tpar.gz; do
   if [[ ! -f "$MODEL_DIR/$f" ]]; then
     echo "Downloading $f..."
-    curl -fSL -o "$MODEL_DIR/$f" "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/$f" \
-      || curl -fSL -o "$MODEL_DIR/$f" "https://github.com/dkaraush/tinyasr/raw/main/models/$f"
+    curl -fSL -o "$MODEL_DIR/$f.part" "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/$f" \
+      || curl -fSL -o "$MODEL_DIR/$f.part" "https://github.com/dkaraush/tinyasr/raw/main/models/$f"
+    mv "$MODEL_DIR/$f.part" "$MODEL_DIR/$f"
   fi
 done
 clang -Wall -Wextra -Werror -O2 \
