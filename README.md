@@ -58,14 +58,18 @@
 
 1. Download [**TinyASR-Studio.dmg**](https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg) and open it.
 2. Drag **TinyASR Studio.app** into your **Applications** folder.
-3. Launch **TinyASR Studio** — the guided onboarding downloads the starter language pack (`en-ru-uk`, ~33 MB) and core assets (`Silero VAD`, `TinyLID`, `TinyPar`) directly from Hugging Face (with automatic GitHub fallback).
+3. Clear the macOS download warning by running this in Terminal:
+   ```bash
+   xattr -cr "/Applications/TinyASR Studio.app"
+   ```
+4. Launch **TinyASR Studio** — the guided onboarding downloads the starter language pack (`en-ru-uk`, ~33 MB) and core assets (`Silero VAD`, `TinyLID`, `TinyPar`) directly from Hugging Face (with automatic GitHub fallback).
 
-> **Note on macOS Gatekeeper (Unsigned Open-Source Build):**
-> Because this open-source build is ad-hoc signed and not notarized with a paid Apple Developer certificate, macOS may show a warning on first launch (*"Apple could not verify..."* or *"App is damaged"*). To clear the quarantine flag, run:
-> ```bash
-> xattr -cr "/Applications/TinyASR Studio.app"
-> ```
-> Then open **TinyASR Studio** normally (or allow it under **System Settings → Privacy & Security → Open Anyway**).
+**Updating:** replace the app in **Applications** with the new version, then repeat step 3. macOS blocks every new version once, even if you opened an earlier one.
+
+> **"Apple could not verify…" or "App is damaged"?**
+> The app is not notarized by Apple, so macOS shows this until you do step 3. The command removes the downloaded-from-the-internet flag from this app only; use it only on a copy from this repository's [Releases](https://github.com/mayurpise/TinyASRStudio/releases) page.
+>
+> **Without Terminal** (for the "could not verify" message): try to open the app, click **Done** (not **Move to Trash**), then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
 >
 > **After an update**, auto-paste can stop working because macOS treats each ad-hoc signed build as a new app. Remove **TinyASR Studio** under **System Settings → Privacy & Security → Accessibility**, then add it again.
 

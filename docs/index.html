@@ -606,7 +606,7 @@
             </p>
             <ol class="install-steps">
               <li>Download <strong>TinyASR-Studio.dmg</strong> and drag <strong>TinyASR Studio.app</strong> into Applications.</li>
-              <li>Clear the macOS Gatekeeper quarantine flag (unsigned open-source build):</li>
+              <li>Clear the macOS download warning by running this in Terminal:</li>
             </ol>
 
             <div class="code-box">
@@ -619,6 +619,19 @@
             <ol class="install-steps" start="3">
               <li>Launch the app — onboarding downloads the starter pack (~33 MB) and core assets automatically.</li>
             </ol>
+
+            <h4>Updating, or seeing “Apple could not verify”?</h4>
+            <p class="muted">
+              The app is not notarized by Apple, so macOS blocks every new version once. After each update, run the command in step 2 again.
+            </p>
+            <p class="muted">
+              Without Terminal: try to open the app, click <strong>Done</strong>, then go to
+              <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.
+            </p>
+            <p class="muted">
+              If auto-paste stops working after an update, remove TinyASR Studio under
+              <strong>Privacy &amp; Security → Accessibility</strong> and add it again.
+            </p>
 
             <div class="install-actions">
               <a class="btn btn-primary" href="https://github.com/mayurpise/TinyASRStudio/releases/latest/download/TinyASR-Studio.dmg">
